@@ -42,7 +42,7 @@ const staffSessionStorage = {
   removeItem(key) { transientStaffSession.delete(key); persistentStaffSession?.removeItem(key); }
 };
 var L=ka(`https://racwgkdzmltnofbeknqm.supabase.co`,`sb_publishable_cx5XFdSCqWR0K6GgWoTnXg_XL5Id8Ru`,{auth:{storage:staffSessionStorage}}),Ia={admin:`Admin phòng Nhà hàng`,manager:`Quản lý nhà hàng`,supervisor:`Giám sát`,working:`Đang làm`,trial:`Thử việc`,left:`Đã nghỉ`,draft:`Nháp`,submitted:`Chờ duyệt`,approved:`Đã duyệt`,planned:`Chưa đánh giá`,passed:`Đạt`,retry:`Cần đào tạo lại`,absent:`Vắng`,D:`D · Ca ngày`,N:`N · Ca đêm`,G2:`G2 · Ca gãy`,OFF:`OFF · Nghỉ ca`,P:`P · Nghỉ phép`,R:`R · Nghỉ`,B:`B · Nghỉ bệnh`,other:`Ca khác`},La=[`OFF`,`P`,`R`,`B`],Ra=e=>La.includes(e),R=()=>new Intl.DateTimeFormat(`en-CA`,{timeZone:`Asia/Ho_Chi_Minh`,year:`numeric`,month:`2-digit`,day:`2-digit`}).format(new Date);function za(e){let[t,n]=e.split(`-`).map(Number);return[e+`-01`,e+`-`+new Date(Date.UTC(t,n,0)).getUTCDate()]}function Ba({data:e,error:t}){if(t)throw t.code===`23505`?Error(`Bản ghi đã tồn tại. Hãy mở dòng hiện có để cập nhật.`):t.code===`42501`?Error(`Tài khoản không có quyền thực hiện thao tác này.`):Error(t.message);return e}async function Va(e,t={}){let n=[];for(let r=0;;r+=500){let i=L.from(e).select(`*`).order(e===`staff_access`?`user_id`:`id`);for(let[e,n]of Object.entries(t))i=i.gte(e,n[0]).lte(e,n[1]);let a=Ba(await i.range(r,r+500-1));if(n.push(...a),a.length<500)return n}}async function Ha(e,t){let n=za(t),r=Ba(await L.from(`staff_access`).select().eq(`user_id`,e).maybeSingle());if(!r?.active)throw Error(`Tài khoản chưa được Admin phân quyền hoặc đã bị khóa.`);let i=r.role===`admin`,[a,o,s,c,l]=await Promise.all([Va(`outlets`),Va(`employees`),Va(`attendance`,{work_date:n}),Va(`training`,{training_date:n}),i?Va(`staff_access`):[]]);return{me:r,outlets:a,employees:o,attendance:s,training:c,accounts:l}}async function Ua(e,t,n){{let r=L.from(e);if(!n)return Ba(await r.insert(t));if(r=r.update(t).eq(`id`,n.id),n.revision&&(r=r.eq(`revision`,n.revision)),!Ba(await r.select(`id`).maybeSingle()))throw Error(`Dữ liệu đã thay đổi hoặc quyền truy cập đã cập nhật. Hãy tải lại và thử lại.`);return}}async function Wa(e){return Ba(await L.rpc(`assign_restaurant_access`,e))}async function Ga(e){let{account_email:t,...n}=e,{data:r,error:i}=await L.functions.invoke(`admin-create-staff`,{body:n});if(i||!r?.ok){let e=await i?.context?.json?.().catch(()=>null);throw Error(e?.message||`Chưa tạo được tài khoản. Vui lòng thử lại.`)}}function Ka(e,t){if(e.match(/^[a-z]+:\/\//i))return e;if(e.match(/^\/\//))return window.location.protocol+e;if(e.match(/^[a-z]+:/i))return e;let n=document.implementation.createHTMLDocument(),r=n.createElement(`base`),i=n.createElement(`a`);return n.head.appendChild(r),n.body.appendChild(i),t&&(r.href=t),i.href=e,i.href}var qa=(()=>{let e=0,t=()=>`0000${(Math.random()*36**4|0).toString(36)}`.slice(-4);return()=>(e+=1,`u${t()}${e}`)})();function Ja(e){let t=[];for(let n=0,r=e.length;n<r;n++)t.push(e[n]);return t}var Ya=null;function Xa(e={}){return Ya||(e.includeStyleProperties?(Ya=e.includeStyleProperties,Ya):(Ya=Ja(window.getComputedStyle(document.documentElement)),Ya))}function Za(e,t){let n=(e.ownerDocument.defaultView||window).getComputedStyle(e).getPropertyValue(t);return n?parseFloat(n.replace(`px`,``)):0}function Qa(e){let t=Za(e,`border-left-width`),n=Za(e,`border-right-width`);return e.clientWidth+t+n}function $a(e){let t=Za(e,`border-top-width`),n=Za(e,`border-bottom-width`);return e.clientHeight+t+n}function eo(e,t={}){return{width:t.width||Qa(e),height:t.height||$a(e)}}function to(){let e,t;try{t=process}catch{}let n=t&&t.env?t.env.devicePixelRatio:null;return n&&(e=parseInt(n,10),Number.isNaN(e)&&(e=1)),e||window.devicePixelRatio||1}var z=16384;function no(e){(e.width>z||e.height>z)&&(e.width>z&&e.height>z?e.width>e.height?(e.height*=z/e.width,e.width=z):(e.width*=z/e.height,e.height=z):e.width>z?(e.height*=z/e.width,e.width=z):(e.width*=z/e.height,e.height=z))}function ro(e,t={}){return e.toBlob?new Promise(n=>{e.toBlob(n,t.type?t.type:`image/png`,t.quality?t.quality:1)}):new Promise(n=>{let r=window.atob(e.toDataURL(t.type?t.type:void 0,t.quality?t.quality:void 0).split(`,`)[1]),i=r.length,a=new Uint8Array(i);for(let e=0;e<i;e+=1)a[e]=r.charCodeAt(e);n(new Blob([a],{type:t.type?t.type:`image/png`}))})}function io(e){return new Promise((t,n)=>{let r=new Image;r.onload=()=>{r.decode().then(()=>{requestAnimationFrame(()=>t(r))})},r.onerror=n,r.crossOrigin=`anonymous`,r.decoding=`async`,r.src=e})}async function ao(e){return Promise.resolve().then(()=>new XMLSerializer().serializeToString(e)).then(encodeURIComponent).then(e=>`data:image/svg+xml;charset=utf-8,${e}`)}async function oo(e,t,n){let r=`http://www.w3.org/2000/svg`,i=document.createElementNS(r,`svg`),a=document.createElementNS(r,`foreignObject`);return i.setAttribute(`width`,`${t}`),i.setAttribute(`height`,`${n}`),i.setAttribute(`viewBox`,`0 0 ${t} ${n}`),a.setAttribute(`width`,`100%`),a.setAttribute(`height`,`100%`),a.setAttribute(`x`,`0`),a.setAttribute(`y`,`0`),a.setAttribute(`externalResourcesRequired`,`true`),i.appendChild(a),a.appendChild(e),ao(i)}var B=(e,t)=>{if(e instanceof t)return!0;let n=Object.getPrototypeOf(e);return n===null?!1:n.constructor.name===t.name||B(n,t)};function so(e){let t=e.getPropertyValue(`content`);return`${e.cssText} content: '${t.replace(/'|"/g,``)}';`}function co(e,t){return Xa(t).map(t=>`${t}: ${e.getPropertyValue(t)}${e.getPropertyPriority(t)?` !important`:``};`).join(` `)}function lo(e,t,n,r){let i=`.${e}:${t}`,a=n.cssText?so(n):co(n,r);return document.createTextNode(`${i}{${a}}`)}function uo(e,t,n,r){let i=window.getComputedStyle(e,n),a=i.getPropertyValue(`content`);if(a===``||a===`none`)return;let o=qa();try{t.className=`${t.className} ${o}`}catch{return}let s=document.createElement(`style`);s.appendChild(lo(o,n,i,r)),t.appendChild(s)}function fo(e,t,n){uo(e,t,`:before`,n),uo(e,t,`:after`,n)}var po=`application/font-woff`,mo=`image/jpeg`,ho={woff:po,woff2:po,ttf:`application/font-truetype`,eot:`application/vnd.ms-fontobject`,png:`image/png`,jpg:mo,jpeg:mo,gif:`image/gif`,tiff:`image/tiff`,svg:`image/svg+xml`,webp:`image/webp`};function go(e){let t=/\.([^./]*?)$/g.exec(e);return t?t[1]:``}function _o(e){return ho[go(e).toLowerCase()]||``}function vo(e){return e.split(/,/)[1]}function yo(e){return e.search(/^(data:)/)!==-1}function bo(e,t){return`data:${t};base64,${e}`}async function xo(e,t,n){let r=await fetch(e,t);if(r.status===404)throw Error(`Resource "${r.url}" not found`);let i=await r.blob();return new Promise((e,t)=>{let a=new FileReader;a.onerror=t,a.onloadend=()=>{try{e(n({res:r,result:a.result}))}catch(e){t(e)}},a.readAsDataURL(i)})}var So={};function Co(e,t,n){let r=e.replace(/\?.*/,``);return n&&(r=e),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,``)),t?`[${t}]${r}`:r}async function wo(e,t,n){let r=Co(e,t,n.includeQueryParams);if(So[r]!=null)return So[r];n.cacheBust&&(e+=(/\?/.test(e)?`&`:`?`)+new Date().getTime());let i;try{i=bo(await xo(e,n.fetchRequestInit,({res:e,result:n})=>(t||=e.headers.get(`Content-Type`)||``,vo(n))),t)}catch(t){i=n.imagePlaceholder||``;let r=`Failed to fetch resource: ${e}`;t&&(r=typeof t==`string`?t:t.message),r&&console.warn(r)}return So[r]=i,i}async function To(e){let t=e.toDataURL();return t===`data:,`?e.cloneNode(!1):io(t)}async function Eo(e,t){if(e.currentSrc){let t=document.createElement(`canvas`),n=t.getContext(`2d`);return t.width=e.clientWidth,t.height=e.clientHeight,n?.drawImage(e,0,0,t.width,t.height),io(t.toDataURL())}let n=e.poster;return io(await wo(n,_o(n),t))}async function Do(e,t){try{if(e?.contentDocument?.body)return await Lo(e.contentDocument.body,t,!0)}catch{}return e.cloneNode(!1)}async function Oo(e,t){return B(e,HTMLCanvasElement)?To(e):B(e,HTMLVideoElement)?Eo(e,t):B(e,HTMLIFrameElement)?Do(e,t):e.cloneNode(Ao(e))}var ko=e=>e.tagName!=null&&e.tagName.toUpperCase()===`SLOT`,Ao=e=>e.tagName!=null&&e.tagName.toUpperCase()===`SVG`;async function jo(e,t,n){if(Ao(t))return t;let r=[];return r=ko(e)&&e.assignedNodes?Ja(e.assignedNodes()):B(e,HTMLIFrameElement)&&e.contentDocument?.body?Ja(e.contentDocument.body.childNodes):Ja((e.shadowRoot??e).childNodes),r.length===0||B(e,HTMLVideoElement)||await r.reduce((e,r)=>e.then(()=>Lo(r,n)).then(e=>{e&&t.appendChild(e)}),Promise.resolve()),t}function Mo(e,t,n){let r=t.style;if(!r)return;let i=window.getComputedStyle(e);i.cssText?(r.cssText=i.cssText,r.transformOrigin=i.transformOrigin):Xa(n).forEach(n=>{let a=i.getPropertyValue(n);n===`font-size`&&a.endsWith(`px`)&&(a=`${Math.floor(parseFloat(a.substring(0,a.length-2)))-.1}px`),B(e,HTMLIFrameElement)&&n===`display`&&a===`inline`&&(a=`block`),n===`d`&&t.getAttribute(`d`)&&(a=`path(${t.getAttribute(`d`)})`),r.setProperty(n,a,i.getPropertyPriority(n))})}function No(e,t){B(e,HTMLTextAreaElement)&&(t.innerHTML=e.value),B(e,HTMLInputElement)&&t.setAttribute(`value`,e.value)}function Po(e,t){if(B(e,HTMLSelectElement)){let n=t,r=Array.from(n.children).find(t=>e.value===t.getAttribute(`value`));r&&r.setAttribute(`selected`,``)}}function Fo(e,t,n){return B(t,Element)&&(Mo(e,t,n),fo(e,t,n),No(e,t),Po(e,t)),t}async function Io(e,t){let n=e.querySelectorAll?e.querySelectorAll(`use`):[];if(n.length===0)return e;let r={};for(let i=0;i<n.length;i++){let a=n[i].getAttribute(`xlink:href`);if(a){let n=e.querySelector(a),i=document.querySelector(a);!n&&i&&!r[a]&&(r[a]=await Lo(i,t,!0))}}let i=Object.values(r);if(i.length){let t=`http://www.w3.org/1999/xhtml`,n=document.createElementNS(t,`svg`);n.setAttribute(`xmlns`,t),n.style.position=`absolute`,n.style.width=`0`,n.style.height=`0`,n.style.overflow=`hidden`,n.style.display=`none`;let r=document.createElementNS(t,`defs`);n.appendChild(r);for(let e=0;e<i.length;e++)r.appendChild(i[e]);e.appendChild(n)}return e}async function Lo(e,t,n){return!n&&t.filter&&!t.filter(e)?null:Promise.resolve(e).then(e=>Oo(e,t)).then(n=>jo(e,n,t)).then(n=>Fo(e,n,t)).then(e=>Io(e,t))}var Ro=/url\((['"]?)([^'"]+?)\1\)/g,zo=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,Bo=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function Vo(e){let t=e.replace(/([.*+?^${}()|\[\]\/\\])/g,`\\$1`);return RegExp(`(url\\(['"]?)(${t})(['"]?\\))`,`g`)}function Ho(e){let t=[];return e.replace(Ro,(e,n,r)=>(t.push(r),e)),t.filter(e=>!yo(e))}async function Uo(e,t,n,r,i){try{let a=n?Ka(t,n):t,o=_o(t),s;return s=i?bo(await i(a),o):await wo(a,o,r),e.replace(Vo(t),`$1${s}$3`)}catch{}return e}function Wo(e,{preferredFontFormat:t}){return t?e.replace(Bo,e=>{for(;;){let[n,,r]=zo.exec(e)||[];if(!r)return``;if(r===t)return`src: ${n};`}}):e}function Go(e){return e.search(Ro)!==-1}async function Ko(e,t,n){if(!Go(e))return e;let r=Wo(e,n);return Ho(r).reduce((e,r)=>e.then(e=>Uo(e,r,t,n)),Promise.resolve(r))}async function qo(e,t,n){let r=t.style?.getPropertyValue(e);if(r){let i=await Ko(r,null,n);return t.style.setProperty(e,i,t.style.getPropertyPriority(e)),!0}return!1}async function Jo(e,t){await qo(`background`,e,t)||await qo(`background-image`,e,t),await qo(`mask`,e,t)||await qo(`-webkit-mask`,e,t)||await qo(`mask-image`,e,t)||await qo(`-webkit-mask-image`,e,t)}async function Yo(e,t){let n=B(e,HTMLImageElement);if((!n||yo(e.src))&&(!B(e,SVGImageElement)||yo(e.href.baseVal)))return;let r=n?e.src:e.href.baseVal,i=await wo(r,_o(r),t);await new Promise((r,a)=>{e.onload=r,e.onerror=t.onImageErrorHandler?(...e)=>{try{r(t.onImageErrorHandler(...e))}catch(e){a(e)}}:a;let o=e;o.decode&&=r,o.loading===`lazy`&&(o.loading=`eager`),n?(e.srcset=``,e.src=i):e.href.baseVal=i})}async function Xo(e,t){let n=Ja(e.childNodes).map(e=>Zo(e,t));await Promise.all(n).then(()=>e)}async function Zo(e,t){B(e,Element)&&(await Jo(e,t),await Yo(e,t),await Xo(e,t))}function Qo(e,t){let{style:n}=e;t.backgroundColor&&(n.backgroundColor=t.backgroundColor),t.width&&(n.width=`${t.width}px`),t.height&&(n.height=`${t.height}px`);let r=t.style;return r!=null&&Object.keys(r).forEach(e=>{n[e]=r[e]}),e}var $o={};async function es(e){let t=$o[e];return t??(t={url:e,cssText:await(await fetch(e)).text()},$o[e]=t),t}async function ts(e,t){let n=e.cssText,r=/url\(["']?([^"')]+)["']?\)/g,i=(n.match(/url\([^)]+\)/g)||[]).map(async i=>{let a=i.replace(r,`$1`);return a.startsWith(`https://`)||(a=new URL(a,e.url).href),xo(a,t.fetchRequestInit,({result:e})=>(n=n.replace(i,`url(${e})`),[i,e]))});return Promise.all(i).then(()=>n)}function ns(e){if(e==null)return[];let t=[],n=e.replace(/(\/\*[\s\S]*?\*\/)/gi,``),r=RegExp(`((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})`,`gi`);for(;;){let e=r.exec(n);if(e===null)break;t.push(e[0])}n=n.replace(r,``);let i=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,a=RegExp(`((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})`,`gi`);for(;;){let e=i.exec(n);if(e===null){if(e=a.exec(n),e===null)break;i.lastIndex=a.lastIndex}else a.lastIndex=i.lastIndex;t.push(e[0])}return t}async function rs(e,t){let n=[],r=[];return e.forEach(n=>{if(`cssRules`in n)try{Ja(n.cssRules||[]).forEach((e,i)=>{if(e.type===CSSRule.IMPORT_RULE){let a=i+1,o=e.href,s=es(o).then(e=>ts(e,t)).then(e=>ns(e).forEach(e=>{try{n.insertRule(e,e.startsWith(`@import`)?a+=1:n.cssRules.length)}catch(t){console.error(`Error inserting rule from remote css`,{rule:e,error:t})}})).catch(e=>{console.error(`Error loading remote css`,e.toString())});r.push(s)}})}catch(i){let a=e.find(e=>e.href==null)||document.styleSheets[0];n.href!=null&&r.push(es(n.href).then(e=>ts(e,t)).then(e=>ns(e).forEach(e=>{a.insertRule(e,a.cssRules.length)})).catch(e=>{console.error(`Error loading remote stylesheet`,e)})),console.error(`Error inlining remote css file`,i)}}),Promise.all(r).then(()=>(e.forEach(e=>{if(`cssRules`in e)try{Ja(e.cssRules||[]).forEach(e=>{n.push(e)})}catch(t){console.error(`Error while reading CSS rules from ${e.href}`,t)}}),n))}function is(e){return e.filter(e=>e.type===CSSRule.FONT_FACE_RULE).filter(e=>Go(e.style.getPropertyValue(`src`)))}async function as(e,t){if(e.ownerDocument==null)throw Error(`Provided element is not within a Document`);return is(await rs(Ja(e.ownerDocument.styleSheets),t))}function os(e){return e.trim().replace(/["']/g,``)}function ss(e){let t=new Set;function n(e){(e.style.fontFamily||getComputedStyle(e).fontFamily).split(`,`).forEach(e=>{t.add(os(e))}),Array.from(e.children).forEach(e=>{e instanceof HTMLElement&&n(e)})}return n(e),t}async function cs(e,t){let n=await as(e,t),r=ss(e);return(await Promise.all(n.filter(e=>r.has(os(e.style.fontFamily))).map(e=>{let n=e.parentStyleSheet?e.parentStyleSheet.href:null;return Ko(e.cssText,n,t)}))).join(`
-`)}async function ls(e,t){let n=t.fontEmbedCSS==null?t.skipFonts?null:await cs(e,t):t.fontEmbedCSS;if(n){let t=document.createElement(`style`),r=document.createTextNode(n);t.appendChild(r),e.firstChild?e.insertBefore(t,e.firstChild):e.appendChild(t)}}async function us(e,t={}){let{width:n,height:r}=eo(e,t),i=await Lo(e,t,!0);return await ls(i,t),await Zo(i,t),Qo(i,t),await oo(i,n,r)}async function ds(e,t={}){let{width:n,height:r}=eo(e,t),i=await io(await us(e,t)),a=document.createElement(`canvas`),o=a.getContext(`2d`),s=t.pixelRatio||to(),c=t.canvasWidth||n,l=t.canvasHeight||r;return a.width=c*s,a.height=l*s,t.skipAutoScale||no(a),a.style.width=`${c}`,a.style.height=`${l}`,t.backgroundColor&&(o.fillStyle=t.backgroundColor,o.fillRect(0,0,a.width,a.height)),o.drawImage(i,0,0,a.width,a.height),a}async function fs(e,t={}){return await ro(await ds(e,t))}async function ps(e){let{data:t,error:n}=await L.rpc(`staffing_support_destinations`);if(n)throw Error(n.message);return t}async function ms(e,t){let n=[];for(let t=0;;t+=500){let{data:r,error:i}=await L.from(`staffing_support`).select(`id,revision,source_id,destination_id,source_name,destination_name,counts,status`).eq(`report_day`,e).order(`id`).range(t,t+499);if(i)throw Error(i.message);if(n.push(...r),r.length<500)return n}}async function hs(e,t,n,r){if(r)throw Error(`Đã hết hạn xác nhận lúc 09:00.`);{let{error:n}=await L.rpc(`respond_staffing_support`,{transfer_id:e.id,expected_revision:e.revision,accept:t});if(n)throw Error(n.message);return}}var gs=[[`Beer Plaza`,`NH Beer Plaza`,`Buffet`],[`Beer Plaza phát bia free`,`NH Beer Plaza`,`Phát bia`],[`NH 1901 (ala carte)`,`NH 1901`,`À la carte`],[`NH 1901 (bia coupon)`,`NH 1901`,`Phát bia`],[`Bốn Mùa`,`NH Bốn mùa`,`Buffet`],[`NH Bharata`,`NH Bharata`,`Buffet`],[`Sushi Bar`,`Rosa`,`À la carte`],[`Gà rán`,`Rosa`,`Food Court`],[`Chimaek`,`Rosa`,`Food Court`],[`Sky`,`Rosa`,`Coffee shop`],[`B1`,`Điểm bán đỉnh`,`Food Court`],[`Sunbun`,`Điểm bán đỉnh`,`Food Court`],[`Vườn Cừu (Kazkav)`,`Điểm bán đỉnh`,`Food Court`],[`LHHQ`,`Lễ hội Hàn Quốc`,`Food Court`],[`LH Pháp + ga 12`,`Lễ hội Hàn Quốc`,`Food Court`],[`Lâu đài`,`Lễ hội Hàn Quốc`,`Food Court`],[`Tandoori`,`Lễ hội bia`,`Food Court`],[`Phát bia miễn phí`,`Lễ hội bia`,`Phát bia`],[`B05`,`Lễ hội bia`,`À la carte`],[`Bulgogi`,`NH Bulgogi`,`À la carte`],[`Hầm Rượu`,`Bynight`,`Food Court`],[`Ga 10`,`Doumer`,`Food Court`],[`Hành Lang`,`Doumer`,`Food Court`],[`Sunbun Vạn hoa`,`Doumer`,`Food Court`],[`Cầu vàng`,`Doumer`,`Food Court`],[`Cổng thành 1`,`Hội An`,`Food Court`],[`Cổng thành 2`,`Hội An`,`Food Court`],[`Vườn Hội An`,`Hội An`,`Food Court`],[`Chu Choa`,`Hội An`,`Food Court`],[`Phát tờ rơi`,`Hội An`,`Khác`],[`Nhà hàng Brasserie`,`Cụm B8`,`À la carte`],[`Lepetrin`,`Cụm B8`,`Coffee shop`],[`Bachuss`,`Cụm B8`,`Coffee shop`],[`Cổng Tam quan`,`Cụm B8`,`Food Court`],[`Trú Vũ Đài`,`Cụm B8`,`Food Court`],[`MK`,`Eric Kayser`,`Coffee shop`],[`MK phát bánh miễn phí`,`Eric Kayser`,`Phát bánh`],[`Tạp vụ`,`Tạp vụ`,`Khác`],[`Văn Phòng`,`Văn phòng`,`Khác`]],_s=e=>e.normalize(`NFD`).replace(/\p{M}/gu,``).toLocaleLowerCase(`vi`).replace(/đ/g,`d`).replace(/[^a-z0-9]+/g,` `).trim(),vs=new Set([`Hot pot Rosa`,`Arapang`,`Taiga`,`Chuyển TS vệ sinh KK`,`BBQ CLUB`,`Canival`,`Grean Bean`,`FC 09`,`Sweet treat + HCCA`,`Chuyển TS, bàn ghế BN`].map(_s)),ys=e=>vs.has(_s(e)),bs=gs.map(([e,t,n])=>({outlet:e,restaurant:t,type:n})),xs=new Map(bs.map(e=>[_s(e.outlet),e]));for(let[e,t]of[[`NH 1901 (à la carte)`,`NH 1901 (ala carte)`],[`Nhà hàng Ấn Độ`,`NH Bharata`],[`Set up vệ sinh B05`,`B05`],[`Cổng tam quan + TVĐ`,`Cổng Tam quan`]])xs.set(_s(e),xs.get(_s(t)));var Ss=e=>xs.get(_s(e)),Cs=new Map([[`Văn Phòng`,`VPNH`],[`Taiga`,`TAIGA`],[`Hot pot Rosa`,`ROSA`],[`Bốn Mùa`,`BỐN MÙA`],[`Ba Na Brew House · 1901`,`NH 1901`],[`Beer Plaza`,`BEER PLAZA`],[`Lễ Hội Bia`,`LH BEER`],[`Bulgogi`,`BULGOGI`],[`Nhà hàng Ấn Độ`,`NH ẤN ĐỘ`],[`Hầm Rượu`,`HẦM RƯỢU`],[`NH Doumer`,`DOUMER`],[`Hội An`,`HỘI AN`],[`Phát voucher`,`PHÁT VOUCHER`],[`Điểm bán`,`ĐIỂM BÁN`],[`Lễ Hội Hàn Quốc`,`LH HÀN QUỐC`],[`Nhà hàng Brasserie`,`BRASSERIE`],[`Maison Kayser`,`MK`],[`Tạp vụ`,`TẠP VỤ`],[`Hỗ trợ VP Bếp`,`Hỗ trợ VP Bếp`],[`Thai sản`,`THAI SẢN`]]),ws=new Map([...Cs.keys()].map((e,t)=>[e,t])),Ts=e=>/^(0|[1-9][0-9]{0,3})$/.test(e),Es=e=>e.reduce((e,t)=>e+t,0),Ds=new Intl.NumberFormat(`vi-VN`,{style:`percent`,maximumFractionDigits:2}),Os=(e,t)=>t?Ds.format(e/t):`—`,ks=e=>String(e).replace(/[&<>"']/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`})[e]);async function As(day){
+`)}async function ls(e,t){let n=t.fontEmbedCSS==null?t.skipFonts?null:await cs(e,t):t.fontEmbedCSS;if(n){let t=document.createElement(`style`),r=document.createTextNode(n);t.appendChild(r),e.firstChild?e.insertBefore(t,e.firstChild):e.appendChild(t)}}async function us(e,t={}){let{width:n,height:r}=eo(e,t),i=await Lo(e,t,!0);return await ls(i,t),await Zo(i,t),Qo(i,t),await oo(i,n,r)}async function ds(e,t={}){let{width:n,height:r}=eo(e,t),i=await io(await us(e,t)),a=document.createElement(`canvas`),o=a.getContext(`2d`),s=t.pixelRatio||to(),c=t.canvasWidth||n,l=t.canvasHeight||r;return a.width=c*s,a.height=l*s,t.skipAutoScale||no(a),a.style.width=`${c}`,a.style.height=`${l}`,t.backgroundColor&&(o.fillStyle=t.backgroundColor,o.fillRect(0,0,a.width,a.height)),o.drawImage(i,0,0,a.width,a.height),a}async function fs(e,t={}){return await ro(await ds(e,t))}async function ps(e){let{data:t,error:n}=await L.rpc(`staffing_support_destinations`);if(n)throw Error(n.message);return t}async function ms(e,t){let n=[];for(let t=0;;t+=500){let{data:r,error:i}=await L.from(`staffing_support`).select(`id,revision,source_id,destination_id,source_name,destination_name,counts,status`).eq(`report_day`,e).order(`id`).range(t,t+499);if(i)throw Error(i.message);if(n.push(...r),r.length<500)return n}}async function hs(e,t,n,r){{let{error:n}=await L.rpc(`respond_staffing_support`,{transfer_id:e.id,expected_revision:e.revision,accept:t});if(n)throw Error(n.message);return}}var gs=[[`Beer Plaza`,`NH Beer Plaza`,`Buffet`],[`Beer Plaza phát bia free`,`NH Beer Plaza`,`Phát bia`],[`NH 1901 (ala carte)`,`NH 1901`,`À la carte`],[`NH 1901 (bia coupon)`,`NH 1901`,`Phát bia`],[`Bốn Mùa`,`NH Bốn mùa`,`Buffet`],[`NH Bharata`,`NH Bharata`,`Buffet`],[`Sushi Bar`,`Rosa`,`À la carte`],[`Gà rán`,`Rosa`,`Food Court`],[`Chimaek`,`Rosa`,`Food Court`],[`Sky`,`Rosa`,`Coffee shop`],[`B1`,`Điểm bán đỉnh`,`Food Court`],[`Sunbun`,`Điểm bán đỉnh`,`Food Court`],[`Vườn Cừu (Kazkav)`,`Điểm bán đỉnh`,`Food Court`],[`LHHQ`,`Lễ hội Hàn Quốc`,`Food Court`],[`LH Pháp + ga 12`,`Lễ hội Hàn Quốc`,`Food Court`],[`Lâu đài`,`Lễ hội Hàn Quốc`,`Food Court`],[`Tandoori`,`Lễ hội bia`,`Food Court`],[`Phát bia miễn phí`,`Lễ hội bia`,`Phát bia`],[`B05`,`Lễ hội bia`,`À la carte`],[`Bulgogi`,`NH Bulgogi`,`À la carte`],[`Hầm Rượu`,`Bynight`,`Food Court`],[`Ga 10`,`Doumer`,`Food Court`],[`Hành Lang`,`Doumer`,`Food Court`],[`Sunbun Vạn hoa`,`Doumer`,`Food Court`],[`Cầu vàng`,`Doumer`,`Food Court`],[`Cổng thành 1`,`Hội An`,`Food Court`],[`Cổng thành 2`,`Hội An`,`Food Court`],[`Vườn Hội An`,`Hội An`,`Food Court`],[`Chu Choa`,`Hội An`,`Food Court`],[`Phát tờ rơi`,`Hội An`,`Khác`],[`Nhà hàng Brasserie`,`Cụm B8`,`À la carte`],[`Lepetrin`,`Cụm B8`,`Coffee shop`],[`Bachuss`,`Cụm B8`,`Coffee shop`],[`Cổng Tam quan`,`Cụm B8`,`Food Court`],[`Trú Vũ Đài`,`Cụm B8`,`Food Court`],[`MK`,`Eric Kayser`,`Coffee shop`],[`MK phát bánh miễn phí`,`Eric Kayser`,`Phát bánh`],[`Tạp vụ`,`Tạp vụ`,`Khác`],[`Văn Phòng`,`Văn phòng`,`Khác`]],_s=e=>e.normalize(`NFD`).replace(/\p{M}/gu,``).toLocaleLowerCase(`vi`).replace(/đ/g,`d`).replace(/[^a-z0-9]+/g,` `).trim(),vs=new Set([`Hot pot Rosa`,`Arapang`,`Taiga`,`Chuyển TS vệ sinh KK`,`BBQ CLUB`,`Canival`,`Grean Bean`,`FC 09`,`Sweet treat + HCCA`,`Chuyển TS, bàn ghế BN`].map(_s)),ys=e=>vs.has(_s(e)),bs=gs.map(([e,t,n])=>({outlet:e,restaurant:t,type:n})),xs=new Map(bs.map(e=>[_s(e.outlet),e]));for(let[e,t]of[[`NH 1901 (à la carte)`,`NH 1901 (ala carte)`],[`Nhà hàng Ấn Độ`,`NH Bharata`],[`Set up vệ sinh B05`,`B05`],[`Cổng tam quan + TVĐ`,`Cổng Tam quan`]])xs.set(_s(e),xs.get(_s(t)));var Ss=e=>xs.get(_s(e)),Cs=new Map([[`Văn Phòng`,`VPNH`],[`Taiga`,`TAIGA`],[`Hot pot Rosa`,`ROSA`],[`Bốn Mùa`,`BỐN MÙA`],[`Ba Na Brew House · 1901`,`NH 1901`],[`Beer Plaza`,`BEER PLAZA`],[`Lễ Hội Bia`,`LH BEER`],[`Bulgogi`,`BULGOGI`],[`Nhà hàng Ấn Độ`,`NH ẤN ĐỘ`],[`Hầm Rượu`,`HẦM RƯỢU`],[`NH Doumer`,`DOUMER`],[`Hội An`,`HỘI AN`],[`Phát voucher`,`PHÁT VOUCHER`],[`Điểm bán`,`ĐIỂM BÁN`],[`Lễ Hội Hàn Quốc`,`LH HÀN QUỐC`],[`Nhà hàng Brasserie`,`BRASSERIE`],[`Maison Kayser`,`MK`],[`Tạp vụ`,`TẠP VỤ`],[`Hỗ trợ VP Bếp`,`Hỗ trợ VP Bếp`],[`Thai sản`,`THAI SẢN`]]),ws=new Map([...Cs.keys()].map((e,t)=>[e,t])),Ts=e=>/^(0|[1-9][0-9]{0,3})$/.test(e),Es=e=>e.reduce((e,t)=>e+t,0),Ds=new Intl.NumberFormat(`vi-VN`,{style:`percent`,maximumFractionDigits:2}),Os=(e,t)=>t?Ds.format(e/t):`—`,ks=e=>String(e).replace(/[&<>"']/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`})[e]);async function As(day){
   const [counts,notes]=await Promise.all([
     L.rpc(`staffing_headcount_by_day`,{target_day:day}),
     L.from(`staffing_tracker_notes`).select(`outlet_id,note`).eq(`report_day`,day)
@@ -117,7 +117,7 @@ function Is(e,t,n,r){let i=[`NV`,`TV`,`SV`,`NSNN`],a=t.split(`-`).reverse().join
     ...report.rows.map(row=>({...row,work:allocated?Hs(row.work,row.received||Bs()):row.work,counted:!!report.submitted_at})),
     ...(allocated?[]:report.incoming.map(row=>({name:`Hỗ trợ từ ${row.source_name}`,work:row.counts,counted:true,isSupport:true})))
   ];
-}var Tc=(e,t)=>({confirmed:`Đã xác nhận`,declined:`Lỗi: nhà hàng nhận từ chối`,pending:Date.now()>=Xs(t)?`Lỗi: quá hạn chưa xác nhận`:`Chờ xác nhận`})[e.status];function staffDetailRows(report) {
+}var Tc=(e,t)=>({confirmed:`Đã xác nhận`,declined:`Lỗi: nhà hàng nhận từ chối`,pending:Date.now()>=Xs(t)?`Quá hạn 09:00 · vẫn có thể xác nhận`:`Chờ xác nhận`})[e.status];function staffDetailRows(report) {
   const rows = wc(report);
   const matched = report.submitted_at && report.headcount &&
     !report.hiddenRows && !gc(report, report.headcount).length;
@@ -149,6 +149,194 @@ const staffRestaurantCompare = (a,b) => {
 };
 const staffReportRestaurant = name => name === "Điểm bán" ? "Rosa" : staffRestaurantLabel(name);
 const staffRestaurantVisible = row => sc(row.outlet_name)!=="khảo sát";
+function staffExportMenu(day) {
+  return `<details class="staff-date-picker staff-export-menu"><summary class="button primary">Xuất báo cáo</summary>
+    <div class="staff-date-panel">
+      <label>Từ ngày<input id="staff-export-start" type="date" value="${day}"></label>
+      <label>Đến ngày<input id="staff-export-end" type="date" value="${day}"></label>
+      <div class="actions"><button type="button" class="button secondary" data-staff-export-week="0">Tuần này</button><button type="button" class="button secondary" data-staff-export-week="-1">Tuần trước</button></div>
+      <button type="button" class="button primary" data-staff-export="xlsx">Xuất file Excel</button>
+      <button type="button" class="button primary" data-staff-export="png">Xuất ảnh PNG</button>
+      <small>Một ngày: ra đúng bảng như trên web. Nhiều ngày (vd. cả tuần CN–T7): ra báo cáo tuần cộng dồn đi làm và nghỉ OFF; file Excel có thêm từng ngày.</small>
+    </div></details>`;
+}
+async function staffExportLoadDay(day) {
+  const [reports, transfers] = await Promise.all([Sc(day), ms(day)]);
+  return mergeStaffReports(Bc(reports, transfers));
+}
+function staffExportLabel(days) {
+  const short = day => Gs(day).slice(0, 5).replace(`/`, `.`);
+  return days.length === 1 ? short(days[0]) : `${short(days[0])}–${short(days[days.length - 1])}`;
+}
+function staffExportModel(dayReports) {
+  const single = dayReports.length === 1, entries = new Map();
+  for (const {day, reports} of dayReports) {
+    for (const report of reports.filter(staffRestaurantVisible)) {
+      let entry = entries.get(report.outlet_name);
+      if (!entry) entries.set(report.outlet_name, entry = {outlet_name: report.outlet_name, restaurant: staffReportRestaurant(report.outlet_name), rows: new Map(), off: Bs(), sent: 0, missing: [], late: [], notes: []});
+      const sent = !!report.submitted_at, status = mc(report, day);
+      if (sent) { entry.sent++; entry.off = Hs(entry.off, Vs(report.off)); } else entry.missing.push(day);
+      if (status === `late`) entry.late.push(day);
+      const rows = staffDetailRows(report);
+      (rows.length ? rows : [{name: report.outlet_name, work: Bs(), counted: sent}]).forEach(row => {
+        let item = entry.rows.get(row.name);
+        if (!item) entry.rows.set(row.name, item = {name: row.name, work: Bs(), counted: false});
+        if (row.counted) { item.work = Hs(item.work, Vs(row.work)); item.counted = true; }
+      });
+      if (single) {
+        const mismatch = report.headcount ? (sent && !report.hiddenRows && gc(report, report.headcount).length ? `Chưa khớp theo dõi: ` + gc(report, report.headcount).join(`, `) : ``) : (day >= Rs ? `Chưa có số đối chiếu cho đơn vị này` : ``);
+        entry.notes.push(...[report.note, status === `onTime` ? `` : Qs[status], mismatch, ...(report.support || []).map(row => `Đi hỗ trợ ${row.destination_name}: ${Rc(row.counts)} · ${Tc(row, day)}`)].filter(Boolean));
+      } else if (report.note) entry.notes.push(`${Gs(day).slice(0, 5)}: ${report.note}`);
+    }
+  }
+  const list = [...entries.values()];
+  if (!single) list.forEach(entry => {
+    const dates = days => days.map(day => Gs(day).slice(0, 5)).join(`, `);
+    const extra = [];
+    if (entry.missing.length) extra.push(entry.missing.length === dayReports.length ? Qs.missing : `${Qs.missing}: ${dates(entry.missing)}`);
+    if (entry.late.length) extra.push(`${Qs.late}: ${dates(entry.late)}`);
+    entry.notes.unshift(...extra);
+  });
+  list.sort((a, b) => staffRestaurantOrder.indexOf(a.restaurant) - staffRestaurantOrder.indexOf(b.restaurant) || staffRestaurantCompare(a, b));
+  let work = Bs(), off = Bs();
+  const groups = [...staffGroupBy(list, entry => entry.restaurant)].map(([restaurant, outlets], index) => {
+    outlets.forEach(entry => {
+      entry.rows = [...entry.rows.values()];
+      if (!single && entry.sent && entry.rows.some(row => row.counted)) entry.rows = entry.rows.filter(row => row.counted);
+      entry.rows.forEach(row => { if (row.counted) work = Hs(work, row.work); });
+      off = Hs(off, entry.off);
+    });
+    return {restaurant, color: zs[index % zs.length], outlets, span: outlets.reduce((sum, entry) => sum + entry.rows.length, 0)};
+  });
+  const days = dayReports.map(item => item.day);
+  return {days, label: staffExportLabel(days), single, groups, work, off, sent: list.filter(entry => entry.sent).length, total: list.length};
+}
+function staffExportTableHtml(model) {
+  const cell = (value, counted, total) => counted ? (value || (total ? 0 : ``)) : `—`;
+  let index = 0;
+  const body = model.groups.map(group => `<tbody>` + group.outlets.map((entry, outletIndex) => entry.rows.map((row, rowIndex) => {
+    const work = [...row.work, H(row.work)].map((value, i) => `<td class="${i === V.length ? `staff-total` : ``}">${cell(value, row.counted, i === V.length)}</td>`).join(``);
+    const off = rowIndex ? `` : [...entry.off, H(entry.off)].map((value, i) => `<td rowspan="${entry.rows.length}" class="${i === V.length ? `staff-total` : ``}">${cell(value, entry.sent, i === V.length)}</td>`).join(``) + staffReportNoteCell(entry.notes, entry.rows.length, entry.outlet_name);
+    const restaurant = rowIndex === 0 && outletIndex === 0 ? `<th class="staff-report-restaurant" scope="rowgroup" rowspan="${group.span}" style="background:${group.color}">${U(group.restaurant)}</th>` : ``;
+    return `<tr><td>${++index}</td>${restaurant}<th scope="row" style="background:${group.color}">${U(row.name)}</th>${work}${off}</tr>`;
+  }).join(``)).join(``) + `</tbody>`).join(``);
+  const groupHead = Ls.map((label, i) => `<th scope="col" title="${V[i]}">${label}</th>`).join(``);
+  const all = H(model.work) + H(model.off);
+  return `<table class="staff-report"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:19%">
+    <col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup>
+    <thead><tr><th rowspan="2" scope="col">${model.label}</th><th rowspan="2" scope="col">NHÀ HÀNG</th><th rowspan="2" scope="col">OUTLET</th>
+    <th colspan="4" scope="colgroup">ĐI LÀM</th><th rowspan="2" scope="col">TỔNG<br>ĐI LÀM</th>
+    <th colspan="4" scope="colgroup">NGHỈ OFF</th><th rowspan="2" scope="col">TỔNG<br>OFF</th><th rowspan="2" scope="col">GHI CHÚ</th>
+    </tr><tr>${groupHead}${groupHead}</tr></thead><tbody class="staff-report-totals"><tr><th scope="row" colspan="3">TỔNG</th>${[...model.work, H(model.work), ...model.off, H(model.off)].map(value => `<td>${value}</td>`).join(``)}<td></td></tr>
+      <tr><th scope="row" colspan="3">Tỷ lệ theo nhóm (%)</th>${Ac(model.work)}${Ac(model.off)}<td></td></tr>
+      <tr><th scope="row" colspan="3">Tỷ lệ trên tổng nhân sự</th>
+        <td colspan="5">Đi làm <strong>${all ? Us.format(H(model.work) / all) : `—`}</strong></td>
+        <td colspan="5">Nghỉ OFF <strong>${all ? Us.format(H(model.off) / all) : `—`}</strong></td><td></td></tr>
+    </tbody>${body}</table>`;
+}
+function staffExportTitle(model) {
+  return model.single ? `Báo nhân sự hằng ngày · ${Gs(model.days[0])}` : `Báo cáo nhân sự tuần · ${Gs(model.days[0])} – ${Gs(model.days[model.days.length - 1])} (cộng dồn ${model.days.length} ngày)`;
+}
+async function staffExportLoadXlsx() {
+  if (window.XLSX && window.__staffXlsxStyled) return window.XLSX;
+  const load = src => new Promise((resolve, reject) => {
+    const script = document.createElement(`script`);
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => { script.remove(); reject(Error(`Không tải được công cụ xuất Excel.`)); };
+    document.head.append(script);
+  });
+  try { await load(`https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js`); window.__staffXlsxStyled = true; }
+  catch { if (!window.XLSX) await load(`https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js`); }
+  return window.XLSX;
+}
+function staffExportSheet(xlsx, model) {
+  const rows = [], merges = [], styles = new Map(), cols = 14;
+  const rgb = color => color.replace(`#`, ``).toUpperCase();
+  const border = {top: {style: `thin`, color: {rgb: `202020`}}, bottom: {style: `thin`, color: {rgb: `202020`}}, left: {style: `thin`, color: {rgb: `202020`}}, right: {style: `thin`, color: {rgb: `202020`}}};
+  const base = {font: {name: `Times New Roman`, sz: 12, bold: true}, alignment: {horizontal: `center`, vertical: `center`, wrapText: true}, border};
+  const style = (r, c, extra = {}) => styles.set(`${r},${c}`, {...base, ...extra, font: {...base.font, ...(extra.font || {})}, alignment: {...base.alignment, ...(extra.alignment || {})}});
+  const merge = (r1, c1, r2, c2) => { if (r1 !== r2 || c1 !== c2) merges.push({s: {r: r1, c: c1}, e: {r: r2, c: c2}}); };
+  const yellow = {fill: {fgColor: {rgb: `F7F66B`}}}, beige = {fill: {fgColor: {rgb: `E9DFC4`}}};
+  const blankZero = `0;-0;;@`;
+  rows.push([staffExportTitle(model), ...Array(cols - 1).fill(``)]); merge(0, 0, 0, cols - 1);
+  for (let c = 0; c < cols; c++) styles.set(`0,${c}`, {font: {name: `Times New Roman`, sz: 14, bold: true}, alignment: {horizontal: `left`, vertical: `center`}});
+  rows.push([model.label, `NHÀ HÀNG`, `OUTLET`, `ĐI LÀM`, ``, ``, ``, `TỔNG ĐI LÀM`, `NGHỈ OFF`, ``, ``, ``, `TỔNG OFF`, `GHI CHÚ`]);
+  rows.push([``, ``, ``, ...Ls, ``, ...Ls, ``, ``]);
+  [[0, 0], [1, 1], [2, 2], [7, 7], [12, 12], [13, 13]].forEach(([c]) => merge(1, c, 2, c));
+  merge(1, 3, 1, 6); merge(1, 8, 1, 11);
+  for (let r = 1; r <= 2; r++) for (let c = 0; c < cols; c++) style(r, c, yellow);
+  const workTotal = H(model.work), offTotal = H(model.off), all = workTotal + offTotal;
+  rows.push([`TỔNG`, ``, ``, ...model.work, workTotal, ...model.off, offTotal, ``]); merge(3, 0, 3, 2);
+  rows.push([`Tỷ lệ theo nhóm (%)`, ``, ``, ...[...model.work, workTotal].map(value => workTotal ? value / workTotal : `—`), ...[...model.off, offTotal].map(value => offTotal ? value / offTotal : `—`), ``]); merge(4, 0, 4, 2);
+  rows.push([`Tỷ lệ trên tổng nhân sự`, ``, ``, `Đi làm ${all ? Us.format(workTotal / all) : `—`}`, ``, ``, ``, ``, `Nghỉ OFF ${all ? Us.format(offTotal / all) : `—`}`, ``, ``, ``, ``, ``]); merge(5, 0, 5, 2); merge(5, 3, 5, 7); merge(5, 8, 5, 12);
+  for (let r = 3; r <= 5; r++) for (let c = 0; c < cols; c++) style(r, c, {...beige, alignment: c < 3 ? {horizontal: `left`} : {}, numFmt: r === 4 && c >= 3 ? `0.00%` : undefined});
+  let index = 0;
+  for (const group of model.groups) {
+    const groupStart = rows.length, fill = {fill: {fgColor: {rgb: rgb(group.color)}}};
+    for (const entry of group.outlets) {
+      const entryStart = rows.length;
+      entry.rows.forEach((row, rowIndex) => {
+        const r = rows.length;
+        const work = row.counted ? [...row.work, H(row.work)] : Array(5).fill(`—`);
+        const off = rowIndex ? Array(5).fill(``) : entry.sent ? [...entry.off, H(entry.off)] : Array(5).fill(`—`);
+        rows.push([++index, rowIndex === 0 && entry === group.outlets[0] ? group.restaurant : ``, row.name, ...work, ...off, rowIndex ? `` : entry.notes.join(`\n`)]);
+        for (let c = 0; c < cols; c++) {
+          const totalCol = c === 7 || c === 12;
+          style(r, c, {
+            ...(c === 1 || c === 2 ? fill : totalCol ? yellow : {}),
+            alignment: c === 1 || c === 2 ? {horizontal: `left`} : c === 13 ? {horizontal: `left`} : {},
+            font: c === 13 ? {bold: false, sz: 11, ...(entry.notes.length === 1 && entry.notes[0] === Qs.missing ? {color: {rgb: `A91C10`}} : {})} : {},
+            numFmt: c >= 3 && c <= 12 && !totalCol ? blankZero : undefined
+          });
+        }
+      });
+      const entryEnd = rows.length - 1;
+      for (let c = 8; c <= 13; c++) merge(entryStart, c, entryEnd, c);
+    }
+    merge(groupStart, 1, rows.length - 1, 1);
+  }
+  const sheet = xlsx.utils.aoa_to_sheet(rows);
+  for (const [key, value] of styles) {
+    const [r, c] = key.split(`,`).map(Number), ref = xlsx.utils.encode_cell({r, c});
+    if (!sheet[ref]) sheet[ref] = {t: `s`, v: ``};
+    const {numFmt, ...cellStyle} = value;
+    if (numFmt) { sheet[ref].z = numFmt; cellStyle.numFmt = numFmt; }
+    sheet[ref].s = cellStyle;
+  }
+  sheet[`!merges`] = merges;
+  sheet[`!cols`] = [6, 18, 28, 7, 7, 7, 7, 11, 7, 7, 7, 7, 11, 46].map(wch => ({wch}));
+  sheet[`!rows`] = [{hpt: 26}, {hpt: 24}, {hpt: 22}];
+  return sheet;
+}
+async function staffExportReports(kind, start, end) {
+  const days = [];
+  for (let day = start; day <= end; day = Ks(day, 1)) days.push(day);
+  const dayReports = await Promise.all(days.map(async day => ({day, reports: await staffExportLoadDay(day)})));
+  const model = staffExportModel(dayReports);
+  const fileBase = days.length === 1 ? `Bao_nhan_su_${start}` : `Bao_cao_nhan_su_tuan_${start}_den_${end}`;
+  if (kind === `xlsx`) {
+    const xlsx = await staffExportLoadXlsx();
+    const book = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(book, staffExportSheet(xlsx, model), days.length === 1 ? start.split(`-`).reverse().join(`-`) : `Tổng ${model.label.replace(/\./g, `-`)}`);
+    if (days.length > 1) for (const item of dayReports) xlsx.utils.book_append_sheet(book, staffExportSheet(xlsx, staffExportModel([item])), item.day.split(`-`).reverse().join(`-`));
+    xlsx.writeFile(book, `${fileBase}.xlsx`, {compression: true});
+    return;
+  }
+  const page = document.createElement(`div`);
+  page.className = `staff-export-page`;
+  page.innerHTML = `<h1>${U(staffExportTitle(model))}</h1>${staffExportTableHtml(model)}`;
+  document.body.append(page);
+  try {
+    const blob = await fs(page, {pixelRatio: 2, backgroundColor: `white`, skipFonts: true, style: {position: `static`, left: `auto`, top: `auto`}});
+    if (!blob) throw Error(`Chưa tạo được ảnh báo cáo.`);
+    const url = URL.createObjectURL(blob), link = document.createElement(`a`);
+    link.href = url; link.download = `${fileBase}.png`;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1e4);
+  } finally { page.remove(); }
+}
+
 function staffReportNoteCell(notes, rowCount, reportName) {
   const label = notes.length === 1 && notes[0] === Qs.missing ? Qs.missing : `Xem (${notes.length})`;
   const items = notes.map(note => `<li>${U(note)}</li>`).join('');
@@ -169,7 +357,7 @@ const chunks=group.map(report=>({report,rows:staffDetailRows(report)}));
 const span=chunks.reduce((sum,chunk)=>sum+Math.max(1,chunk.rows.length),0);
 return `<tbody>`+chunks.map(({report:e,rows:s},groupIndex)=>{let restaurant=staffReportRestaurant(e.outlet_name),o=!!e.submitted_at,c=s.length?s:[{name:e.outlet_name,work:Bs(),counted:!!e.submitted_at}];o&&(i=Hs(i,e.off));let l=[...e.off,H(e.off)].map((e,t)=>`<td rowspan="${c.length}" class="${t===V.length?`staff-total`:``}">${o?e||(t===V.length?0:``):`—`}</td>`).join(``),u=mc(e,t),d=e.headcount?o&&!e.hiddenRows&&gc(e,e.headcount).length?`Chưa khớp theo dõi: `+gc(e,e.headcount).join(`, `):``:t>=Rs?`Chưa có số đối chiếu cho đơn vị này`:``,f=e.support.map(e=>`Đi hỗ trợ ${e.destination_name}: ${Rc(e.counts)} · ${Tc(e,t)}`),p=[e.note,u===`onTime`?``:Qs[u],d,...f].filter(Boolean),noteCell=staffReportNoteCell(p,c.length,e.outlet_name);return c.map((e,t)=>{e.counted&&(r=Hs(r,e.work));let i=[...e.work,H(e.work)].map((t,n)=>`<td class="${n===V.length?`staff-total`:``}">${e.counted?t||(n===V.length?0:``):`—`}</td>`).join(``);return`<tr><td>${++n}</td>${t===0&&groupIndex===0?`<th class="staff-report-restaurant" scope="rowgroup" rowspan="${span}" style="background:${zs[a%zs.length]}">${U(restaurant)}</th>`:``}<th scope="row" style="background:${zs[a%zs.length]}">${U(e.name)}</th>${i}
         ${t===0?l+noteCell:``}</tr>`}).join(``)}).join(``)+`</tbody>`}).join(``),o=Ls.map((e,t)=>`<th scope="col" title="${V[t]}">${e}</th>`).join(``),s=[...r,H(r),...i,H(i)].map(e=>`<td>${e}</td>`).join(``);return`<table class="staff-report"><colgroup><col style="width:4%"><col style="width:13%"><col style="width:19%">
-    <col span="4" style="width:5%"><col style="width:7%"><col span="4" style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup>
+    <col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:5%"><col style="width:7%"><col style="width:10%"></colgroup>
     <thead><tr><th rowspan="2" scope="col">${Gs(t).slice(0,5).replace(`/`,`.`)}</th><th rowspan="2" scope="col">NHÀ HÀNG</th><th rowspan="2" scope="col">OUTLET</th>
     <th colspan="4" scope="colgroup">ĐI LÀM</th><th rowspan="2" scope="col">TỔNG<br>ĐI LÀM</th>
     <th colspan="4" scope="colgroup">NGHỈ OFF</th><th rowspan="2" scope="col">TỔNG<br>OFF</th><th rowspan="2" scope="col">GHI CHÚ</th>
@@ -210,7 +398,7 @@ var Oc=([e],[t])=>Number(e===Ws)-Number(t===Ws)||e.localeCompare(t,`vi`);functio
     ${r.map(t=>`<option value="${U(t.id)}"${t.id===e.destination_id?` selected`:``}>${U(t.name)}</option>`).join(``)}
     </select></td>${e.counts.map((e,t)=>`<td data-staff-kind="${t}"><span class="staff-number-label" aria-hidden="true">${Ls[t]}</span><input name="support-${t}" aria-label="Đi hỗ trợ · ${V[t]}"
       type="number" min="0" max="9999" step="1" value="${e}" required></td>`).join(``)}
-    <td><button class="button text" type="button" data-support-remove>Xóa</button></td></tr>`}var Rc=e=>Ls.map((t,n)=>`${t} ${e[n]}`).join(` · `);function zc(e,t,n){if(!e.length)return``;let r=e=>ac(n.role)&&(n.role===`admin`||n.outlet_ids.includes(e.destination_id))&&e.status===`pending`&&Date.now()<Xs(t);return`<section class="panel staff-support-panel"><header class="panel-head"><h2>Thông báo hỗ trợ nhân sự</h2></header>
+    <td><button class="button text" type="button" data-support-remove>Xóa</button></td></tr>`}var Rc=e=>Ls.map((t,n)=>`${t} ${e[n]}`).join(` · `);function zc(e,t,n){if(!e.length)return``;let r=e=>ac(n.role)&&(n.role===`admin`||n.outlet_ids.includes(e.destination_id))&&e.status===`pending`;return`<section class="panel staff-support-panel"><header class="panel-head"><h2>Thông báo hỗ trợ nhân sự</h2></header>
     <div class="table-scroll"><table><thead><tr><th scope="col">Nhà hàng đưa</th><th scope="col">Nhà hàng nhận</th>
     <th scope="col">Nhóm nhân sự</th><th scope="col">Tổng</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
     <tbody>${e.map(e=>`<tr><th scope="row">${U(e.source_name)}</th><td>${U(e.destination_name)}</td>
@@ -464,7 +652,7 @@ async function staffRenderIncoming(){
   const inbox=e.querySelector(`#staff-support-inbox`);
   if(!inbox||!ac(t.me.role))return;
   const request=++supportInboxRequest;
-  const days=[R(),Ks(R(),1)].filter(day=>day!==s&&Date.now()<Xs(day));
+  const days=[Ks(R(),-1),R(),Ks(R(),1)].filter(day=>day!==s);
   try{
     const lists=await Promise.all(days.map(day=>ms(day,t.me)));
     if(!v()||request!==supportInboxRequest||!inbox.isConnected)return;
@@ -482,7 +670,7 @@ function ae(){let n=e.querySelector(`#staff-support-inbox`);n&&(n.innerHTML=zc(d
         <button class="button secondary" data-staff-day="${Ks(R(),-1)}">Hôm qua</button>
         <button class="button secondary" data-staff-day="${R()}">Hôm nay</button>
         <button class="button secondary" data-staff-day="${a}">Ngày mai</button>
-        <button class="button secondary" id="staff-refresh">Làm mới</button>${o&&c!==`headcount`?`<button type="button" class="button primary" id="staff-export-view">Xuất báo cáo</button>`:``}${o&&c===`headcount`?`<button type="button" class="button primary" id="staff-export-excel">Xuất Excel</button>`:``}</div>`,ce=l&&g?`<section class="panel staff-entry"><div class="staff-entry-header"><h2>Báo nhân sự nhà hàng · ${Gs(s)}</h2>
+        <button class="button secondary" id="staff-refresh">Làm mới</button>${o&&c===`dashboard`?`<button type="button" class="button primary" id="staff-export-view">Xuất báo cáo</button>`:``}${o&&c===`report`?staffExportMenu(s):``}${o&&c===`headcount`?`<button type="button" class="button primary" id="staff-export-excel">Xuất Excel</button>`:``}</div>`,ce=l&&g?`<section class="panel staff-entry"><div class="staff-entry-header"><h2>Báo nhân sự nhà hàng · ${Gs(s)}</h2>
         ${b.length>1?`<label>Nhà hàng<select id="staff-outlet"><option value="">Chọn nhà hàng</option>${g}</select></label>`:``}</div>
         <div id="staff-form-target"></div></section>`:``;e.classList.toggle(`staff-headcount-active`,c===`headcount`),e.innerHTML=`<div class="staff-subnav" role="group" aria-label="Các mục báo nhân sự">${te}${o?`<button type="button" class="button secondary" id="staff-revision-inbox">Duyệt điều chỉnh <span id="staff-revision-count" hidden></span></button>`:``}</div>
         ${{dashboard:()=>re+`<div id="staff-support-inbox" aria-live="polite"></div><div id="staff-operating-results"></div>`,report:()=>re+`<div id="staff-support-inbox" aria-live="polite"></div>`+ce+`<div id="staff-operating-results"></div>`,headcount:()=>re+`<div id="staff-headcount-view">${Is(p,s,o,h)}</div>`}[c]()}`,e.setAttribute(`aria-busy`,`false`),l&&g&&ne(),ae(),oe(),void updateStaffRevisionBadge(),clearTimeout(rc),!i&&c!==`headcount`&&(rc=setTimeout(()=>{v()&&se()},Xs(s)-r+250))}catch(t){if(!v()||n!==_)return;e.setAttribute(`aria-busy`,`false`),e.innerHTML=`<p role="alert">${U(t.message)}</p><button class="button secondary" id="staff-refresh">Thử lại</button>`}}e.onchange=e=>{e.target.id===`staff-day`&&g?e.target.value=s:e.target.id===`staff-day`&&e.target.value&&e.target.validity.valid&&te(e.target.value),e.target.id===`staff-outlet`&&(x=e.target.value,m=!1,ne())},e.onclick=async i=>{let a=i.target.closest(`button`);if(a&&!g){if(a.hasAttribute(`data-open-staff-allocation`)){const entry=e.querySelector(`#staff-entry`),report=u.find(row=>row.outlet_id===x);if(entry&&report){if(entry.classList.contains(`staff-entry-readonly`)){e.querySelector(`#staff-report-edit`)?.click();}const form=e.querySelector(`#staff-entry`);if(form)openStaffAllocation(form,report,re);}return;}if(o&&a.id===`staff-revision-inbox`)await openStaffApprovals(y,()=>v()&&se());else if(a.id===`staff-report-edit`||a.id===`staff-report-cancel`)m=a.id===`staff-report-edit`,ne(),(m&&e.querySelector(`#staff-lines [name="received-0"]`)||e.querySelector(m?`#staff-lines [name="work-0"]`:`#staff-report-edit`))?.focus();else if(o&&c===`headcount`&&[`staff-headcount-edit`,`staff-headcount-cancel`].includes(a.id)){h=a.id===`staff-headcount-edit`;let t=e.querySelector(`#staff-headcount-view`);t.innerHTML=Is(p,s,o,h),t.querySelector(h?`[data-headcount-cell]`:`#staff-headcount-edit`)?.focus()}else if(o&&h&&a.dataset.headcountRemove){let t=y.find(e=>e.id===a.dataset.headcountRemove);if(!t)return;if(!e.querySelector(`#staff-headcount-form [type="submit"]`).disabled)return n(`Lưu hoặc hủy phần số liệu đang sửa trước khi xóa nhà hàng khỏi bảng.`,!0);g=!0,a.disabled=!0;try{await js(t,null,!1),n(`Đã xóa ${t.name} khỏi bảng theo dõi.`),v()&&await r()}catch(e){n(e.message,!0)}finally{g=!1,a.disabled=!1}}else{if(a.dataset.staffSection||a.dataset.staffDetail||a.id===`staff-clear-detail`)return c=a.dataset.staffSection===`dashboard`&&!o?`report`:a.dataset.staffSection||`report`,tc=c,h=!1,m=!1,c===`headcount`&&s<Rs?te(R()):(l=a.dataset.staffDetail||``,l&&b.some(e=>e.id===l)&&(x=l),se());if(a.id===`staff-apply-range`&&c===`headcount`){
@@ -527,6 +715,25 @@ if(a.id===`staff-export-excel`&&o&&c===`headcount`){
     }
     xlsx.writeFile(book,`Theo_doi_nhan_su_${start}_den_${end}.xlsx`,{compression:true});
   }catch(error){n(error.message,!0)}finally{a.disabled=false}
+  return;
+}
+if(o&&c===`report`&&a.dataset.staffExportWeek!==undefined){
+  const base=Ks(s,Number(a.dataset.staffExportWeek)*7),start=Ks(base,-new Date(base+`T00:00:00Z`).getUTCDay());
+  e.querySelector(`#staff-export-start`).value=start;
+  e.querySelector(`#staff-export-end`).value=Ks(start,6);
+  return;
+}
+if(o&&c===`report`&&a.dataset.staffExport){
+  const start=e.querySelector(`#staff-export-start`)?.value||s,end=e.querySelector(`#staff-export-end`)?.value||start;
+  if(end<start)return n(`Ngày kết thúc phải sau ngày bắt đầu.`,!0);
+  if((Date.parse(end)-Date.parse(start))/864e5>30)return n(`Chỉ xuất tối đa 31 ngày mỗi lần.`,!0);
+  const buttons=[...e.querySelectorAll(`[data-staff-export]`)];
+  buttons.forEach(button=>button.disabled=true);
+  const label=a.textContent;a.textContent=`Đang xuất…`;
+  try{
+    await staffExportReports(a.dataset.staffExport,start,end);
+    n(a.dataset.staffExport===`xlsx`?`Đã xuất file Excel.`:`Đã xuất ảnh báo cáo.`);
+  }catch(error){n(error.message,!0)}finally{a.textContent=label;buttons.forEach(button=>button.disabled=false)}
   return;
 }
 if(a.id===`staff-export-view`&&o&&c!==`headcount`){
@@ -1233,6 +1440,10 @@ body { background: linear-gradient(135deg, #f1f3f2, #dfe4e2); }
 
 
 .staff-date-picker { position: relative; }
+.staff-export-menu .staff-date-panel { left: auto; right: 0; min-width: 260px; }
+.staff-export-menu .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.staff-export-menu small { color: #52605c; line-height: 1.35; }
+.staff-export-page h1 { margin: 0 0 14px; font-size: 24px; }
 .staff-date-picker summary { list-style: none; cursor: pointer; }
 .staff-date-picker summary::-webkit-details-marker { display: none; }
 .staff-date-panel {
