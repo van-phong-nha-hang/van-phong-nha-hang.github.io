@@ -117,7 +117,7 @@ function Is(e,t,n,r){let i=[`NV`,`TV`,`SV`,`NSNN`],a=t.split(`-`).reverse().join
     ...report.rows.map(row=>({...row,work:allocated?Hs(row.work,row.received||Bs()):row.work,counted:!!report.submitted_at})),
     ...(allocated?[]:report.incoming.map(row=>({name:`Hỗ trợ từ ${row.source_name}`,work:row.counts,counted:true,isSupport:true})))
   ];
-}var Tc=(e,t)=>({confirmed:`Đã xác nhận`,declined:`Lỗi: nhà hàng nhận từ chối`,pending:staffLateSent.has(e.id)?`Đã bố trí · chờ Admin duyệt`:Date.now()>=Xs(t)?`Quá hạn 09:00 · vẫn xác nhận được`:`Chờ xác nhận`})[e.status];function staffDetailRows(report) {
+}var Tc=(e,t)=>({confirmed:`Đã xác nhận`,declined:`Lỗi: nhà hàng nhận từ chối`,pending:staffLateSent.has(e.id)?`Đã bố trí · chờ Admin duyệt`:Date.now()>=Xs(t)?`Quá hạn 09:00`:`Chờ xác nhận`})[e.status];function staffDetailRows(report) {
   const rows = wc(report);
   const matched = report.submitted_at && report.headcount &&
     !report.hiddenRows && !gc(report, report.headcount).length;
