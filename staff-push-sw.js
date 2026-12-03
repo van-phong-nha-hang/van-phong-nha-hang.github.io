@@ -1,7 +1,8 @@
 const messages = {
   reminder: 'Chưa báo nhân sự ngày mai. Vui lòng gửi trước 17h00.',
   support: 'Có yêu cầu nhận hỗ trợ nhân sự. Mở app để xác nhận.',
-  approval: 'Có yêu cầu điều chỉnh nhân sự. Mở app để duyệt.'
+  approval: 'Có yêu cầu điều chỉnh nhân sự. Mở app để duyệt.',
+  update: 'Có nhà hàng cập nhật báo nhân sự sau 08:30. Mở app để xem.'
 };
 self.addEventListener('push', event => {
   let kind;
