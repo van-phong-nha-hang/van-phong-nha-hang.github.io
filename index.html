@@ -876,10 +876,16 @@ var opsNum=v=>new Intl.NumberFormat(`vi-VN`,{maximumFractionDigits:2}).format(Nu
 var opsTime=v=>v?new Date(v).toLocaleString(`vi-VN`,{timeZone:`Asia/Ho_Chi_Minh`,day:`2-digit`,month:`2-digit`,year:`numeric`,hour:`2-digit`,minute:`2-digit`}):``;
 var opsDay=v=>v?String(v).slice(0,10).split(`-`).reverse().join(`/`):``;
 var opsAdmin=()=>Y?.me?.role===`admin`;
-var opsMyOutlets=()=>[...(Y?.outlets||[])].filter(o=>opsAdmin()||(Y.me.outlet_ids||[]).includes(o.id)).sort(al);
-var opsAllOutlets=()=>[...(Y?.outlets||[])].sort(al);
-var opsOutlet=id=>nl(id)||`—`;
-var opsOutletOptions=(list,sel,blank)=>(blank?`<option value="">${X(blank)}</option>`:``)+list.map(o=>`<option value="${X(o.id)}"${o.id===sel?` selected`:``}>${X(o.name)}</option>`).join(``);
+var OPS_SKIP=[`khảo sát`,`hỗ trợ vp bếp`,`thai sản`];
+var opsLabel=name=>staffReportRestaurant(name||``);
+function opsGroup(list){const m=new Map();for(const o of list){if(OPS_SKIP.includes(String(o.name).trim().toLocaleLowerCase(`vi`)))continue;const l=opsLabel(o.name);if(!m.has(l))m.set(l,[]);m.get(l).push(o)}
+  const rank=l=>{const i=staffRestaurantOrder.indexOf(l);return i<0?999:i};
+  return[...m].map(([label,outs])=>{outs.sort((a,b)=>(b.staffing_active!==!1)-(a.staffing_active!==!1)||a.name.localeCompare(b.name,`vi`));return{id:outs[0].id,name:label,ids:outs.map(o=>o.id)}}).sort((a,b)=>rank(a.name)-rank(b.name)||a.name.localeCompare(b.name,`vi`))}
+var opsMyOutlets=()=>opsGroup([...(Y?.outlets||[])].filter(o=>opsAdmin()||(Y.me.outlet_ids||[]).includes(o.id)));
+var opsAllOutlets=()=>opsGroup([...(Y?.outlets||[])]);
+var opsOutlet=id=>opsLabel(nl(id))||`—`;
+var opsSame=(a,b)=>!!a&&!!b&&opsOutlet(a)===opsOutlet(b);
+var opsOutletOptions=(list,sel,blank)=>(blank?`<option value="">${X(blank)}</option>`:``)+list.map(o=>`<option value="${X(o.id)}"${opsSame(o.id,sel)?` selected`:``}>${X(o.name)}</option>`).join(``);
 var opsOpt=(vals,sel,blank)=>(blank!=null?`<option value="">${X(blank)}</option>`:``)+vals.map(v=>`<option value="${v}"${v===sel?` selected`:``}>${X(OPS_LABEL[v]||v)}</option>`).join(``);
 async function opsRpc(fn,args){const{data,error}=await L.rpc(fn,args);if(error)throw Error(error.message);return data}
 async function opsFetch(table,order){const{data,error}=await L.from(table).select(`*`).order(order||`created_at`,{ascending:false}).limit(1000);if(error)throw Error(error.message);return data||[]}
@@ -901,7 +907,7 @@ function opsFilterBar(view,extra){const f=opsState.f[view];return`<div class="op
   ${extra||``}
   <label class="ops-grow">Tìm kiếm<input data-ops-filter="q" type="search" value="${X(f.q)}" placeholder="Mã, tiêu đề, nội dung…"></label>
   <div class="ops-toolbar-actions"><button class="button secondary" data-ops="refresh">Làm mới</button></div></div>`}
-function opsMatch(f,row,text){return(!f.outlet||row.outlet_id===f.outlet||row.to_outlet_id===f.outlet)&&(!f.status||row.status===f.status||row.condition===f.status)&&(!f.q||text.toLocaleLowerCase(`vi`).includes(f.q.toLocaleLowerCase(`vi`)))}
+function opsMatch(f,row,text){return(!f.outlet||opsSame(row.outlet_id,f.outlet)||opsSame(row.to_outlet_id,f.outlet))&&(!f.status||row.status===f.status||row.condition===f.status)&&(!f.q||text.toLocaleLowerCase(`vi`).includes(f.q.toLocaleLowerCase(`vi`)))}
 function opsTable(head,rows,empty){return rows.length?`<div class="table-scroll"><table class="ops-table"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join(``)}</tr></thead><tbody>${rows.join(``)}</tbody></table></div>`:il(empty)}
 function opsLoading(view){if(opsState.uid!==Xc){opsState.uid=Xc;opsState.loaded={};opsState.loading={}}if(!opsState.loaded[view]){opsLoad(view);return il(opsState.loading[view]?`Đang tải dữ liệu…`:(opsState.err||`Đang tải dữ liệu…`))}return``}
 
@@ -966,12 +972,12 @@ function opsTicketForm(pre={}){
   <label>Loại phiếu<select name="kind" required data-ops-ticket-kind>${opsOpt([`repair`,`supply`,`transfer`,`other`],pre.kind||`repair`)}</select></label>
   <label>Mức ưu tiên<select name="priority">${opsOpt([`low`,`normal`,`high`,`urgent`],`normal`)}</select></label>
   <label>Hạn xử lý<input name="due_date" type="date"></label>
-  <div class="full ops-transfer"${(pre.kind||`repair`)===`transfer`?``:` hidden`}><div class="ops-grid"><label>Tài sản cần điều chuyển<select name="asset_id" data-ops-asset-select>${opsAssetOptions(oid,pre.asset_id)}</select></label><label>Nhà hàng nhận<select name="to_outlet_id">${opsOutletOptions(opsAllOutlets().filter(o=>o.id!==oid),``,`Chọn nhà hàng nhận`)}</select></label></div></div>
+  <div class="full ops-transfer"${(pre.kind||`repair`)===`transfer`?``:` hidden`}><div class="ops-grid"><label>Tài sản cần điều chuyển<select name="asset_id" data-ops-asset-select>${opsAssetOptions(oid,pre.asset_id)}</select></label><label>Nhà hàng nhận<select name="to_outlet_id">${opsOutletOptions(opsAllOutlets().filter(o=>!opsSame(o.id,oid)),``,`Chọn nhà hàng nhận`)}</select></label></div></div>
   <label class="full">Tiêu đề<input name="title" maxlength="200" required value="${X(pre.title||``)}" placeholder="VD: Máy lạnh khu A không mát"></label>
   <label class="full">Nội dung chi tiết<textarea name="content" rows="4" maxlength="4000"></textarea></label></div>
   <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button">Gửi phiếu</button></div></form>`
 }
-function opsAssetOptions(oid,sel){const list=opsState.data.assets.filter(a=>a.outlet_id===oid&&a.condition!==`disposed`);return`<option value="">${list.length?`Chọn tài sản`:`Nhà hàng chưa có tài sản`}</option>`+list.map(a=>`<option value="${a.id}"${a.id===sel?` selected`:``}>${X(a.code)} · ${X(a.name)}</option>`).join(``)}
+function opsAssetOptions(oid,sel){const list=opsState.data.assets.filter(a=>opsSame(a.outlet_id,oid)&&a.condition!==`disposed`);return`<option value="">${list.length?`Chọn tài sản`:`Nhà hàng chưa có tài sản`}</option>`+list.map(a=>`<option value="${a.id}"${a.id===sel?` selected`:``}>${X(a.code)} · ${X(a.name)}</option>`).join(``)}
 function opsTicketDetail(r){
   const a=opsAdmin(),mine=r.created_by===Xc,asset=opsState.data.assets.find(x=>x.id===r.asset_id),act=[];
   if(a&&r.status===`open`)act.push([`in_progress`,`Tiếp nhận xử lý`,``]);
@@ -998,7 +1004,7 @@ function opsAssetsView(){
   `<section class="panel"><header class="panel-head"><div><h2>Danh mục tài sản PNH</h2><p>${rows.length} tài sản</p></div><div class="actions">${opsAdmin()?`<button class="button" data-ops="asset-new">+ Thêm tài sản</button>`:``}</div></header>
   ${opsFilterBar(`assets`,`<label>Tình trạng<select data-ops-filter="status">${opsOpt([`good`,`damaged`,`lost`,`disposed`],f.status,`Tất cả`)}</select></label>`)}
   ${opsTable([`Mã`,`Tên tài sản`,`Loại`,`Nhà hàng`,`SL`,`Giá trị`,`Ngày nhập`,`Tình trạng`,``],rows.map(r=>`<tr class="${[`damaged`,`lost`].includes(r.condition)?`ops-row-attn`:``}"><td><strong>${X(r.code)}</strong></td><td>${X(r.name)}${r.note?`<small class="subline">${X(r.note.slice(0,80))}</small>`:``}</td><td>${X(r.category||``)}</td><td>${X(opsOutlet(r.outlet_id))}</td><td class="ops-num">${opsNum(r.quantity)} ${X(r.unit||``)}</td><td class="ops-num">${opsMoney(Number(r.quantity)*Number(r.unit_value))}</td><td>${opsDay(r.acquired_on)}</td><td>${opsBadge(r.condition)}</td><td><button class="button text" data-ops="asset-view" data-id="${r.id}">Xem</button></td></tr>`),`Chưa có tài sản.`)}</section>
-  <section class="panel"><header class="panel-head"><div><h2>Lịch sử điều chuyển & biến động</h2><p>50 thay đổi gần nhất</p></div></header>${opsEventsTable(opsState.data.events.filter(e=>!f.outlet||e.from_outlet_id===f.outlet||e.to_outlet_id===f.outlet).slice(0,50))}</section>`
+  <section class="panel"><header class="panel-head"><div><h2>Lịch sử điều chuyển & biến động</h2><p>50 thay đổi gần nhất</p></div></header>${opsEventsTable(opsState.data.events.filter(e=>!f.outlet||opsSame(e.from_outlet_id,f.outlet)||opsSame(e.to_outlet_id,f.outlet)).slice(0,50))}</section>`
 }
 function opsEventsTable(evs){const name=id=>{const a=opsState.data.assets.find(x=>x.id===id);return a?`${a.code} · ${a.name}`:``};return opsTable([`Thời gian`,`Tài sản`,`Nghiệp vụ`,`Từ`,`Đến`,`Ghi chú`,`Người thực hiện`],evs.map(e=>`<tr><td>${opsTime(e.created_at)}</td><td>${X(name(e.asset_id))}</td><td>${opsBadge(e.kind)}</td><td>${e.from_outlet_id?X(opsOutlet(e.from_outlet_id)):``}</td><td>${e.to_outlet_id?X(opsOutlet(e.to_outlet_id)):``}</td><td>${X(e.note||``)}</td><td>${X(e.created_by_name||``)}</td></tr>`),`Chưa có biến động.`)}
 function opsAssetForm(a={}){
@@ -1021,7 +1027,7 @@ function opsAssetDetail(a){
   <div class="ops-kv"><div><span>Nhà hàng</span><strong>${X(opsOutlet(a.outlet_id))}</strong></div><div><span>Tình trạng</span>${opsBadge(a.condition)}</div><div><span>Số lượng</span><strong>${opsNum(a.quantity)} ${X(a.unit||``)}</strong></div><div><span>Giá trị</span><strong>${opsMoney(Number(a.quantity)*Number(a.unit_value))}</strong></div><div><span>Loại</span><strong>${X(a.category||`—`)}</strong></div><div><span>Ngày nhập</span><strong>${opsDay(a.acquired_on)||`—`}</strong></div></div>
   ${a.note?`<p class="ops-note">${X(a.note)}</p>`:``}
   ${active?`<form data-ops-form="asset-action" data-id="${a.id}" class="ops-decide">
-    ${adm?`<label>Điều chuyển đến<select name="to_outlet_id">${opsOutletOptions(opsAllOutlets().filter(o=>o.id!==a.outlet_id),``,`Chọn nhà hàng nhận`)}</select></label>`:``}
+    ${adm?`<label>Điều chuyển đến<select name="to_outlet_id">${opsOutletOptions(opsAllOutlets().filter(o=>!opsSame(o.id,a.outlet_id)),``,`Chọn nhà hàng nhận`)}</select></label>`:``}
     <label class="full">Ghi chú<textarea name="note" rows="2" maxlength="1000"></textarea></label>
     <div class="ops-actions">${a.condition===`good`?`<button class="button danger" name="act" value="damaged">Báo hỏng</button><button class="button danger" name="act" value="lost">Báo mất</button>`:``}
     ${adm&&a.condition!==`good`?`<button class="button" name="act" value="repaired">Đã sửa xong / tìm thấy</button>`:``}
