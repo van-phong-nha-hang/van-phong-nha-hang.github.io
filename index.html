@@ -403,7 +403,7 @@ var Oc=([e],[t])=>Number(e===Ws)-Number(t===Ws)||e.localeCompare(t,`vi`);functio
   </table></div>`}function Pc(e,t,n){return`<label>${t}<input type="number" name="${e}" aria-label="${t}" min="0" max="9999" step="0.5" inputmode="decimal" value="${n}" required></label>`}function Fc(e,t){if(lc(e))return`<small class="staff-point-class">Outlet đã ẩn</small>`;let n=Ss(e);return`<small class="staff-point-class">${U(n?.restaurant||t)} · ${U(n?.type||Ws)}</small>`}function Ic(e,t,allocate=false){return`<tr class="staff-line"><td><input name="line-name" aria-label="Outlet" list="staff-known-points" maxlength="120" value="${U(e.name)}" required>
     <div data-staff-point-class>${Fc(e.name,t)}</div></td>
     ${e.work.map((e,t)=>`<td data-staff-kind="${t}"><span class="staff-number-label" aria-hidden="true">${Ls[t]}</span><input type="number" name="work-${t}" aria-label="${V[t]}" min="0" max="9999" step="0.5" inputmode="decimal" value="${e}" required></td>`).join(``)}
-    <td class="${allocate ? "staff-received-cell" : ""}">${allocate?`<div class="staff-received-fields"><strong>Hỗ trợ nhận tại outlet</strong>${Ls.map((label,index)=>`<label>${label}<input type="number" name="received-${index}" min="0" max="9999" step="0.5" inputmode="decimal" value="${e.received?.[index]??0}" required></label>`).join(``)}</div>`:``}<button type="button" class="button text" data-staff-remove>Xóa dòng</button></td></tr>`}function Lc(e,t,n){let r=t.filter(e=>e.id!==n);return e.destination_id&&!r.some(t=>t.id===e.destination_id)&&r.push({id:e.destination_id,name:e.destination_name}),`<tr class="staff-support-line"><td><select name="support-outlet" aria-label="Nhà hàng nhận hỗ trợ" required>
+    <td class="${allocate ? "staff-received-cell" : ""}">${allocate?`<div class="staff-received-fields"><strong>Hỗ trợ nhận tại outlet</strong>${Ls.map((label,index)=>`<label>${label}<input type="number" name="received-${index}" min="0" max="9999" step="0.5" inputmode="decimal" value="${e.received?.[index]??0}" required></label>`).join(``)}</div>`:``}<button type="button" class="button text" data-staff-remove>Xóa dòng</button></td></tr>`}function Lc(e,t,n){let r=t.filter(e=>e.id!==n);e.destination_id&&!r.some(t=>t.id===e.destination_id)&&r.push({id:e.destination_id,name:e.destination_name});{const seen=new Set,rk=x=>{const i=staffRestaurantOrder.indexOf(x);return i<0?999:i},pri=o=>o.id===e.destination_id?0:/^hot pot rosa$/i.test(String(o.name).trim())?2:1;r=[...r].sort((a,b)=>pri(a)-pri(b)).map(o=>({...o,name:staffReportRestaurant(o.name)})).filter(o=>!seen.has(o.name)&&seen.add(o.name)).sort((a,b)=>rk(a.name)-rk(b.name)||a.name.localeCompare(b.name,`vi`))}return `<tr class="staff-support-line"><td><select name="support-outlet" aria-label="Nhà hàng nhận hỗ trợ" required>
     <option value="">Chọn nhà hàng</option>
     ${r.map(t=>`<option value="${U(t.id)}"${t.id===e.destination_id?` selected`:``}>${U(t.name)}</option>`).join(``)}
     </select></td>${e.counts.map((e,t)=>`<td data-staff-kind="${t}"><span class="staff-number-label" aria-hidden="true">${Ls[t]}</span><input name="support-${t}" aria-label="Đi hỗ trợ · ${V[t]}"
@@ -556,7 +556,7 @@ function Hc(e,t){let n=[`Nhân viên`,`Thời vụ`,`Sinh viên`,`NSNN`],r=H(t);
         <small>${t[n]} người</small></article>`).join(``)}</div></div></section>`}function renderStaffMetricDetail([key,title,value,counts],reports,date) {
   const matching = counts ? [] : reports.filter(report => key === "submitted" ? mc(report,date) !== "missing" : mc(report,date) === key);
   const details = counts ? `<div class="staff-share-layout">${staffPie(counts)}<dl>${Ls.map((label,index) => `<div style="--staff-group:${staffChartColors[index]}"><dt>${U(label)}</dt><dd>${counts[index]}</dd><small>${value ? Us.format(counts[index]/value) : "—"}</small></div>`).join("")}</dl></div>`
-    : matching.length ? `<ul>${matching.map(report => `<li><strong>${U(report.outlet_name)}</strong>${report.submitted_at ? `<small>Gửi lần đầu lúc ${U(Zs(report.first_submitted_at || report.submitted_at))}</small>` : ""}</li>`).join("")}</ul>`
+    : matching.length ? `<ul>${matching.map(report => `<li><strong>${U(staffReportRestaurant(report.outlet_name))}</strong>${report.submitted_at ? `<small>Gửi lần đầu lúc ${U(Zs(report.first_submitted_at || report.submitted_at))}</small>` : ""}</li>`).join("")}</ul>`
     : `<p>Không có nhà hàng trong danh sách này.</p>`;
   return `<dialog class="staff-metric-dialog" id="staff-metric-${key}" aria-labelledby="staff-metric-title-${key}">
     <header><div><h2 id="staff-metric-title-${key}">${title}</h2><p>${U(Gs(date))} · ${value}</p></div>
@@ -566,7 +566,7 @@ document.addEventListener("click", event => {
   const trigger = event.target.closest("button[data-staff-metric]");
   if (trigger) document.getElementById("staff-metric-" + trigger.dataset.staffMetric)?.showModal();
 });
-function Uc(e,t){let n={onTime:0,late:0,missing:0,work:0,off:0},r=Bs(),i=Bs(),a=e.map(e=>{let a=mc(e,t),o=a!==`missing`,s=wc(e).filter(e=>e.counted),c=H(s.map(e=>H(e.work))),l=H(e.off);return n[a]++,n.work+=c,r=s.reduce((e,t)=>Hs(e,t.work),r),o&&(n.off+=l,i=Hs(i,e.off)),`<tr><th scope="row">${U(e.outlet_name)}</th>
+function Uc(e,t){let n={onTime:0,late:0,missing:0,work:0,off:0},r=Bs(),i=Bs(),a=e.map(e=>{let a=mc(e,t),o=a!==`missing`,s=wc(e).filter(e=>e.counted),c=H(s.map(e=>H(e.work))),l=H(e.off);return n[a]++,n.work+=c,r=s.reduce((e,t)=>Hs(e,t.work),r),o&&(n.off+=l,i=Hs(i,e.off)),`<tr><th scope="row">${U(staffReportRestaurant(e.outlet_name))}</th>
       <td><span class="badge ${{onTime:`working`,late:`submitted`,missing:`retry`}[a]}">${Qs[a]}</span>${H(staffIncomingTotal(e))&&staffAllocationIssues(e,e.rows).length?`<small class="staff-allocation-pending">Hỗ trợ chưa phân bổ đủ · ${U(staffAllocationIssues(e,e.rows).join(` · `))}</small>`:``}</td>
       <td>${o?U(Zs(e.submitted_at)):`—`}</td><td>${s.length?c:`—`}</td><td>${o?l:`—`}</td>
       <td>${e.headcount?`${H(e.headcount)} · ${Ls.map((t,n)=>`${t} ${e.headcount[n]}`).join(` · `)}`:`—`}</td>
@@ -865,7 +865,7 @@ function gl(e){let t=Q(`Đăng xuất`,`logout`,`subtle`),n=Object.entries(Yc).f
     ${_l(`Tỷ lệ đào tạo đạt`,s,`${o.length} lượt đã đánh giá`,`▤`)}
   </div>
   ${yl(`Tổng hợp theo nhà hàng`,``,vl([`Nhà hàng`,`Nhân sự hiện tại`,`Giờ công đã duyệt`,`Công chờ duyệt`,`Lượt đào tạo đạt`,`Tổng lượt đào tạo`],c))}
-  ${yl(`Công chờ duyệt`,Q(`Mở chấm công`,`nav`,`secondary`,`attendance`),vl([`Nhân viên`,`Nhà hàng`,`Ngày`,`Ca`,`Giờ`],a.slice(0,6).map(e=>[bl(e.employee_name,e.employee_code),X(nl(e.outlet_id)),tl(e.work_date),X(xl(e)),Z(e.hours)]),`Không có bản ghi công chờ duyệt.`))}`}var Cl=()=>ol(`attendance`).filter(e=>!J||e.work_date===J).sort(sl(`work_date`));function wl(){let e=Cl();return yl(`Bảng chấm công`,Q(`Xuất CSV`,`export`,`secondary`)+Q(`+ Nhập công`,`attendance-new`,`primary`),vl([`Nhân viên`,`Nhà hàng`,`Ngày`,`Ca`,`Giờ`,`Trạng thái`,`Thao tác`],e.map(e=>{let t=Q(`Xem`,`attendance-edit`,`text`,e.id);return e.state===`draft`&&(t=Q(`Sửa`,`attendance-edit`,`text`,e.id)+Q(`Gửi duyệt`,`submit`,`text`,e.id)),e.state===`submitted`&&ll()&&(t+=Q(`Duyệt`,`approve`,`text`,e.id)+Q(`Trả về`,`reopen`,`text`,e.id)),e.state===`approved`&&ul()&&(t+=Q(`Mở lại`,`reopen`,`text`,e.id)),[bl(e.employee_name,e.employee_code),X(nl(e.outlet_id)),tl(e.work_date),X(xl(e)),Z(e.hours),rl(e.state),`<div class="row-actions">${t}</div>`]})),`${e.length} bản ghi trong phạm vi đã chọn`)}function Tl(){let e=ol(`employees`).sort(al),t=Q(`Xuất CSV`,`export`,`secondary`)+(ul()?Q(`+ Thêm nhân viên`,`employees-new`,`primary`):``),n=[`Nhân viên`,`Nhà hàng`,`Chức danh`,`Ngày vào làm`,`Trạng thái`];return ul()&&n.push(`Thao tác`),yl(`Báo cáo nhân sự`,t,vl(n,e.map(e=>{let t=[bl(e.name,e.code),X(nl(e.outlet_id)),X(e.position),tl(e.start_date),rl(e.status)];return ul()&&t.push(Q(`Sửa`,`employees-edit`,`text`,e.id)),t})),`${e.length} nhân viên · ${e.filter(e=>e.status===`working`).length} đang làm · ${e.filter(e=>e.status===`trial`).length} thử việc · ${e.filter(e=>e.status===`left`).length} đã nghỉ`)}function El(){let e=ol(`training`).sort(sl(`training_date`)),t=Object.fromEntries([`planned`,`passed`,`retry`,`absent`].map(t=>[t,e.filter(e=>e.result===t).length]));return yl(`Báo cáo đào tạo`,Q(`Xuất CSV`,`export`,`secondary`)+Q(`+ Ghi nhận đào tạo`,`training-new`,`primary`),vl([`Nội dung`,`Nhân viên`,`Nhà hàng`,`Ngày`,`Phút`,`Kết quả`,`Thao tác`],e.map(e=>[`<strong>${X(e.topic)}</strong><small class="subline">${X(e.trainer)}</small>`,bl(e.employee_name,e.employee_code),X(nl(e.outlet_id)),tl(e.training_date),Z(e.minutes),rl(e.result),Q(`Sửa`,`training-edit`,`text`,e.id)])),`${e.length} lượt · ${t.passed} đạt · ${t.retry} cần đào tạo lại · ${t.planned} chưa đánh giá · ${t.absent} vắng`)}function Dl(){return yl(`Tài khoản và quyền truy cập`,Q(`+ Phân quyền`,`accounts-new`,`secondary`)+Q(`+ Thêm user`,`accountcreate-new`,`primary`),vl([`MNV / Email`,`Vai trò`,`Nhà hàng`,`Trạng thái`,`Thao tác`],Y.accounts.map(e=>[`<strong>${X(ml(e.email))}</strong>${e.display_name?`<small class="subline">${X(e.display_name)}</small>`:``}`,Ia[e.role],e.role===`admin`?`Toàn bộ nhà hàng`:X([...new Set(e.outlet_ids.map(nl).filter(Boolean).map(staffPermissionOutletLabel))].join(`, `)),e.active?`Đang bật`:`Đã khóa`,e.role===`admin`?`—`:Q(`Sửa tài khoản`,`accounts-edit`,`text`,e.user_id)])),`Chọn vai trò và outlet cho từng tài khoản.`)+yl(`Danh mục nhà hàng`,Q(`+ Thêm nhà hàng`,`outlets-new`,`secondary`),vl([`Nhà hàng`,`Thao tác`],[...Y.outlets].sort(al).map(e=>[`<strong>${X(e.name)}</strong>`,Q(`Đổi tên`,`outlets-edit`,`text`,e.id)])))}/* ===== OPS: Mua hàng · Phiếu yêu cầu · Tài sản ===== */
+  ${yl(`Công chờ duyệt`,Q(`Mở chấm công`,`nav`,`secondary`,`attendance`),vl([`Nhân viên`,`Nhà hàng`,`Ngày`,`Ca`,`Giờ`],a.slice(0,6).map(e=>[bl(e.employee_name,e.employee_code),X(nl(e.outlet_id)),tl(e.work_date),X(xl(e)),Z(e.hours)]),`Không có bản ghi công chờ duyệt.`))}`}var Cl=()=>ol(`attendance`).filter(e=>!J||e.work_date===J).sort(sl(`work_date`));function wl(){let e=Cl();return yl(`Bảng chấm công`,Q(`Xuất CSV`,`export`,`secondary`)+Q(`+ Nhập công`,`attendance-new`,`primary`),vl([`Nhân viên`,`Nhà hàng`,`Ngày`,`Ca`,`Giờ`,`Trạng thái`,`Thao tác`],e.map(e=>{let t=Q(`Xem`,`attendance-edit`,`text`,e.id);return e.state===`draft`&&(t=Q(`Sửa`,`attendance-edit`,`text`,e.id)+Q(`Gửi duyệt`,`submit`,`text`,e.id)),e.state===`submitted`&&ll()&&(t+=Q(`Duyệt`,`approve`,`text`,e.id)+Q(`Trả về`,`reopen`,`text`,e.id)),e.state===`approved`&&ul()&&(t+=Q(`Mở lại`,`reopen`,`text`,e.id)),[bl(e.employee_name,e.employee_code),X(nl(e.outlet_id)),tl(e.work_date),X(xl(e)),Z(e.hours),rl(e.state),`<div class="row-actions">${t}</div>`]})),`${e.length} bản ghi trong phạm vi đã chọn`)}function Tl(){let e=ol(`employees`).sort(al),t=Q(`Xuất CSV`,`export`,`secondary`)+(ul()?Q(`+ Thêm nhân viên`,`employees-new`,`primary`):``),n=[`Nhân viên`,`Nhà hàng`,`Chức danh`,`Ngày vào làm`,`Trạng thái`];return ul()&&n.push(`Thao tác`),yl(`Báo cáo nhân sự`,t,vl(n,e.map(e=>{let t=[bl(e.name,e.code),X(nl(e.outlet_id)),X(e.position),tl(e.start_date),rl(e.status)];return ul()&&t.push(Q(`Sửa`,`employees-edit`,`text`,e.id)),t})),`${e.length} nhân viên · ${e.filter(e=>e.status===`working`).length} đang làm · ${e.filter(e=>e.status===`trial`).length} thử việc · ${e.filter(e=>e.status===`left`).length} đã nghỉ`)}function El(){let e=ol(`training`).sort(sl(`training_date`)),t=Object.fromEntries([`planned`,`passed`,`retry`,`absent`].map(t=>[t,e.filter(e=>e.result===t).length]));return yl(`Báo cáo đào tạo`,Q(`Xuất CSV`,`export`,`secondary`)+Q(`+ Ghi nhận đào tạo`,`training-new`,`primary`),vl([`Nội dung`,`Nhân viên`,`Nhà hàng`,`Ngày`,`Phút`,`Kết quả`,`Thao tác`],e.map(e=>[`<strong>${X(e.topic)}</strong><small class="subline">${X(e.trainer)}</small>`,bl(e.employee_name,e.employee_code),X(nl(e.outlet_id)),tl(e.training_date),Z(e.minutes),rl(e.result),Q(`Sửa`,`training-edit`,`text`,e.id)])),`${e.length} lượt · ${t.passed} đạt · ${t.retry} cần đào tạo lại · ${t.planned} chưa đánh giá · ${t.absent} vắng`)}function Dl(){return yl(`Tài khoản và quyền truy cập`,Q(`+ Phân quyền`,`accounts-new`,`secondary`)+Q(`+ Thêm user`,`accountcreate-new`,`primary`),vl([`MNV / Email`,`Vai trò`,`Nhà hàng`,`Trạng thái`,`Thao tác`],Y.accounts.map(e=>[`<strong>${X(ml(e.email))}</strong>${e.display_name?`<small class="subline">${X(e.display_name)}</small>`:``}`,Ia[e.role],e.role===`admin`?`Toàn bộ nhà hàng`:X([...new Set(e.outlet_ids.map(nl).filter(Boolean).map(staffPermissionOutletLabel))].join(`, `)),e.active?`Đang bật`:`Đã khóa`,e.role===`admin`?`—`:Q(`Sửa tài khoản`,`accounts-edit`,`text`,e.user_id)])),`Chọn vai trò và outlet cho từng tài khoản.`)+yl(`Danh mục nhà hàng`,Q(`+ Thêm nhà hàng`,`outlets-new`,`secondary`),vl([`Nhà hàng`,`Thao tác`],[...Y.outlets].sort(al).map(e=>[`<strong>${X(e.name)}</strong>${staffReportRestaurant(e.name)!==e.name?`<small class="subline">Hiển thị trong báo cáo: ${X(staffReportRestaurant(e.name))}</small>`:``}`,Q(`Đổi tên`,`outlets-edit`,`text`,e.id)])))}/* ===== OPS: Mua hàng · Phiếu yêu cầu · Tài sản ===== */
 var OPS_VIEWS=[`purchasing`,`tickets`,`assets`];
 var opsState={loaded:{},loading:{},data:{purchasing:[],tickets:[],assets:[],events:[]},f:{purchasing:{outlet:``,status:``,q:``},tickets:{outlet:``,status:``,kind:``,q:``},assets:{outlet:``,status:``,q:``}}};
 var OPS_LABEL={pending:`Chờ duyệt`,approved:`Đã duyệt`,rejected:`Từ chối`,ordered:`Đã đặt hàng`,received:`Đã nhận hàng`,cancelled:`Đã hủy`,open:`Mới`,in_progress:`Đang xử lý`,done:`Hoàn thành`,good:`Tốt`,damaged:`Hỏng`,lost:`Mất`,disposed:`Đã thanh lý`,repair:`Sửa chữa / bảo trì`,supply:`Cấp phát vật tư / CCDC`,transfer:`Điều chuyển tài sản`,other:`Yêu cầu khác`,low:`Thấp`,normal:`Bình thường`,high:`Cao`,urgent:`Khẩn`,create:`Thêm mới`,update:`Cập nhật`,repaired:`Đã sửa xong`};
@@ -919,7 +919,7 @@ function opsPurchasingView(){
   const count=s=>all.filter(r=>r.status===s).length;
   const tot=all.filter(r=>[`approved`,`ordered`,`received`].includes(r.status)).reduce((a,r)=>a+Number(r.total||0),0);
   return opsMetrics([[`Chờ duyệt`,count(`pending`),`warn`],[`Đã duyệt · chờ đặt`,count(`approved`),`info`],[`Đã đặt hàng`,count(`ordered`),`info`],[`Đã nhận hàng`,count(`received`),`ok`],[`Giá trị đã duyệt`,opsMoney(tot),`ok`]])+
-  `<section class="panel"><header class="panel-head"><div><h2>Đề xuất mua hàng</h2><p>${rows.length} đề xuất</p></div><div class="actions"><button class="button" data-ops="purchase-new">+ Tạo đề xuất</button></div></header>
+  `<section class="panel"><header class="panel-head"><div><h2>Đề xuất mua hàng</h2><p>${rows.length} đề xuất</p></div><div class="actions"><button class="button primary" data-ops="purchase-new">+ Tạo đề xuất</button></div></header>
   ${opsFilterBar(`purchasing`,`<label>Trạng thái<select data-ops-filter="status">${opsOpt([`pending`,`approved`,`ordered`,`received`,`rejected`,`cancelled`],f.status,`Tất cả`)}</select></label>`)}
   ${opsTable([`Mã`,`Nhà hàng`,`Nội dung`,`Giá trị`,`Cần trước`,`Trạng thái`,`Người tạo`,``],rows.map(r=>`<tr class="${r.status===`pending`?`ops-row-attn`:``}"><td><strong>${X(r.code||``)}</strong></td><td>${X(opsOutlet(r.outlet_id))}</td><td><strong>${X(r.title)}</strong><small class="subline">${X((r.items||[]).map(i=>`${i.name} ×${opsNum(i.qty)}`).join(`, `))}</small></td><td class="ops-num">${opsMoney(r.total)}</td><td>${opsDay(r.needed_by)}</td><td>${opsBadge(r.status)}</td><td>${X(r.created_by_name||``)}<small class="subline">${opsTime(r.created_at)}</small></td><td><button class="button text" data-ops="purchase-view" data-id="${r.id}">Xem</button></td></tr>`),`Chưa có đề xuất mua hàng.`)}</section>`
 }
@@ -934,7 +934,7 @@ function opsPurchaseForm(){
   <label class="full">Lý do / ghi chú<textarea name="reason" rows="2" maxlength="2000"></textarea></label></div>
   <div class="table-scroll"><table class="ops-items"><thead><tr><th>Mặt hàng</th><th>SL</th><th>ĐVT</th><th>Đơn giá</th><th>Thành tiền</th><th></th></tr></thead><tbody data-ops-items>${row()}</tbody></table></div>
   <div class="ops-form-foot"><button type="button" class="button secondary" data-ops-add-row>+ Thêm mặt hàng</button><strong data-ops-total>Tổng: 0 đ</strong></div>
-  <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button">Gửi đề xuất</button></div></form>`
+  <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button primary">Gửi đề xuất</button></div></form>`
 }
 function opsLogHtml(log){return(log||[]).length?`<ol class="ops-log">${[...log].reverse().map(l=>`<li><span>${opsTime(l.at)}</span> · <strong>${X(l.by||``)}</strong> · ${opsBadge(l.status)}${l.note?` — ${X(l.note)}`:``}</li>`).join(``)}</ol>`:``}
 function opsPurchaseDetail(r){
@@ -950,7 +950,7 @@ function opsPurchaseDetail(r){
   ${r.reason?`<p class="ops-note">${X(r.reason)}</p>`:``}
   <div class="table-scroll"><table class="ops-items"><thead><tr><th>Mặt hàng</th><th>SL</th><th>ĐVT</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${(r.items||[]).map(i=>`<tr><td>${X(i.name)}</td><td class="ops-num">${opsNum(i.qty)}</td><td>${X(i.unit||``)}</td><td class="ops-num">${opsMoney(i.price)}</td><td class="ops-num">${opsMoney(i.amount)}</td></tr>`).join(``)}</tbody><tfoot><tr><th colspan="4">Tổng cộng</th><th class="ops-num">${opsMoney(r.total)}</th></tr></tfoot></table></div>
   ${r.decision_note?`<p class="ops-note"><strong>Ý kiến duyệt:</strong> ${X(r.decision_note)}</p>`:``}
-  ${act.length?`<form data-ops-form="purchase-status" data-id="${r.id}" class="ops-decide"><label class="full">Ghi chú (bắt buộc khi từ chối)<textarea name="note" rows="2" maxlength="1000"></textarea></label><div class="ops-actions">${act.map(([s,l,c])=>`<button class="button ${c}" name="status" value="${s}">${l}</button>`).join(``)}</div></form>`:``}
+  ${act.length?`<form data-ops-form="purchase-status" data-id="${r.id}" class="ops-decide"><label class="full">Ghi chú (bắt buộc khi từ chối)<textarea name="note" rows="2" maxlength="1000"></textarea></label><div class="ops-actions">${act.map(([s,l,c])=>`<button class="button ${c||`primary`}" name="status" value="${s}">${l}</button>`).join(``)}</div></form>`:``}
   <h3>Lịch sử</h3>${opsLogHtml(r.log)}<div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Đóng</button></div></div>`
 }
 
@@ -961,7 +961,7 @@ function opsTicketsView(){
   const rows=all.filter(r=>(!f.kind||r.kind===f.kind)&&opsMatch(f,r,[r.code,r.title,r.content,r.assignee,opsOutlet(r.outlet_id)].join(` `)));
   const count=s=>all.filter(r=>r.status===s).length,over=all.filter(r=>[`open`,`in_progress`].includes(r.status)&&r.due_date&&r.due_date<R()).length;
   return opsMetrics([[`Mới`,count(`open`),`warn`],[`Đang xử lý`,count(`in_progress`),`info`],[`Quá hạn xử lý`,over,over?`bad`:`ok`],[`Hoàn thành`,count(`done`),`ok`]])+
-  `<section class="panel"><header class="panel-head"><div><h2>Phiếu yêu cầu nội bộ</h2><p>${rows.length} phiếu</p></div><div class="actions"><button class="button" data-ops="ticket-new">+ Tạo phiếu</button></div></header>
+  `<section class="panel"><header class="panel-head"><div><h2>Phiếu yêu cầu nội bộ</h2><p>${rows.length} phiếu</p></div><div class="actions"><button class="button primary" data-ops="ticket-new">+ Tạo phiếu</button></div></header>
   ${opsFilterBar(`tickets`,`<label>Loại phiếu<select data-ops-filter="kind">${opsOpt([`repair`,`supply`,`transfer`,`other`],f.kind,`Tất cả`)}</select></label><label>Trạng thái<select data-ops-filter="status">${opsOpt([`open`,`in_progress`,`done`,`rejected`,`cancelled`],f.status,`Tất cả`)}</select></label>`)}
   ${opsTable([`Mã`,`Loại`,`Nhà hàng`,`Nội dung`,`Ưu tiên`,`Hạn xử lý`,`Trạng thái`,`Người xử lý`,``],rows.map(r=>{const late=[`open`,`in_progress`].includes(r.status)&&r.due_date&&r.due_date<R();return`<tr class="${r.status===`open`?`ops-row-attn`:``}"><td><strong>${X(r.code||``)}</strong><small class="subline">${opsTime(r.created_at)}</small></td><td>${X(OPS_LABEL[r.kind])}</td><td>${X(opsOutlet(r.outlet_id))}${r.to_outlet_id?`<small class="subline">→ ${X(opsOutlet(r.to_outlet_id))}</small>`:``}</td><td><strong>${X(r.title)}</strong><small class="subline">${X((r.content||``).slice(0,120))}</small></td><td>${opsBadge(r.priority)}</td><td class="${late?`ops-late`:``}">${opsDay(r.due_date)}${late?` · quá hạn`:``}</td><td>${opsBadge(r.status)}</td><td>${X(r.assignee||``)}</td><td><button class="button text" data-ops="ticket-view" data-id="${r.id}">Xem</button></td></tr>`}),`Chưa có phiếu yêu cầu.`)}</section>`
 }
@@ -975,7 +975,7 @@ function opsTicketForm(pre={}){
   <div class="full ops-transfer"${(pre.kind||`repair`)===`transfer`?``:` hidden`}><div class="ops-grid"><label>Tài sản cần điều chuyển<select name="asset_id" data-ops-asset-select>${opsAssetOptions(oid,pre.asset_id)}</select></label><label>Nhà hàng nhận<select name="to_outlet_id">${opsOutletOptions(opsAllOutlets().filter(o=>!opsSame(o.id,oid)),``,`Chọn nhà hàng nhận`)}</select></label></div></div>
   <label class="full">Tiêu đề<input name="title" maxlength="200" required value="${X(pre.title||``)}" placeholder="VD: Máy lạnh khu A không mát"></label>
   <label class="full">Nội dung chi tiết<textarea name="content" rows="4" maxlength="4000"></textarea></label></div>
-  <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button">Gửi phiếu</button></div></form>`
+  <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button primary">Gửi phiếu</button></div></form>`
 }
 function opsAssetOptions(oid,sel){const list=opsState.data.assets.filter(a=>opsSame(a.outlet_id,oid)&&a.condition!==`disposed`);return`<option value="">${list.length?`Chọn tài sản`:`Nhà hàng chưa có tài sản`}</option>`+list.map(a=>`<option value="${a.id}"${a.id===sel?` selected`:``}>${X(a.code)} · ${X(a.name)}</option>`).join(``)}
 function opsTicketDetail(r){
@@ -989,7 +989,7 @@ function opsTicketDetail(r){
   ${r.kind===`transfer`?`<p class="ops-note"><strong>Điều chuyển:</strong> ${asset?`${X(asset.code)} · ${X(asset.name)}`:`(tài sản)`} từ <strong>${X(opsOutlet(r.outlet_id))}</strong> → <strong>${X(opsOutlet(r.to_outlet_id))}</strong></p>`:``}
   ${r.content?`<p class="ops-note">${X(r.content).replace(/\n/g,`<br>`)}</p>`:``}
   ${r.resolution_note?`<p class="ops-note"><strong>Kết quả xử lý:</strong> ${X(r.resolution_note)}</p>`:``}
-  ${act.length?`<form data-ops-form="ticket-status" data-id="${r.id}" class="ops-decide">${a?`<label>Người xử lý<input name="assignee" value="${X(r.assignee||``)}" maxlength="120" placeholder="Tên người/bộ phận xử lý"></label>`:``}<label class="full">Ghi chú (bắt buộc khi từ chối)<textarea name="note" rows="2" maxlength="1000"></textarea></label><div class="ops-actions">${act.map(([s,l,c])=>`<button class="button ${c}" name="status" value="${s}">${l}</button>`).join(``)}</div></form>`:``}
+  ${act.length?`<form data-ops-form="ticket-status" data-id="${r.id}" class="ops-decide">${a?`<label>Người xử lý<input name="assignee" value="${X(r.assignee||``)}" maxlength="120" placeholder="Tên người/bộ phận xử lý"></label>`:``}<label class="full">Ghi chú (bắt buộc khi từ chối)<textarea name="note" rows="2" maxlength="1000"></textarea></label><div class="ops-actions">${act.map(([s,l,c])=>`<button class="button ${c||`primary`}" name="status" value="${s}">${l}</button>`).join(``)}</div></form>`:``}
   <h3>Lịch sử</h3>${opsLogHtml(r.log)}<div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Đóng</button></div></div>`
 }
 
@@ -1001,7 +1001,7 @@ function opsAssetsView(){
   const live=all.filter(r=>r.condition!==`disposed`),val=live.reduce((s,r)=>s+Number(r.quantity||0)*Number(r.unit_value||0),0);
   const c=s=>all.filter(r=>r.condition===s).length;
   return opsMetrics([[`Tài sản đang quản lý`,live.length,`info`],[`Tổng giá trị`,opsMoney(val),`ok`],[`Đang hỏng`,c(`damaged`),c(`damaged`)?`bad`:`ok`],[`Báo mất`,c(`lost`),c(`lost`)?`bad`:`ok`],[`Đã thanh lý`,c(`disposed`),`mute`]])+
-  `<section class="panel"><header class="panel-head"><div><h2>Danh mục tài sản PNH</h2><p>${rows.length} tài sản</p></div><div class="actions">${opsAdmin()?`<button class="button" data-ops="asset-new">+ Thêm tài sản</button>`:``}</div></header>
+  `<section class="panel"><header class="panel-head"><div><h2>Danh mục tài sản PNH</h2><p>${rows.length} tài sản</p></div><div class="actions">${opsAdmin()?`<button class="button primary" data-ops="asset-new">+ Thêm tài sản</button>`:``}</div></header>
   ${opsFilterBar(`assets`,`<label>Tình trạng<select data-ops-filter="status">${opsOpt([`good`,`damaged`,`lost`,`disposed`],f.status,`Tất cả`)}</select></label>`)}
   ${opsTable([`Mã`,`Tên tài sản`,`Loại`,`Nhà hàng`,`SL`,`Giá trị`,`Ngày nhập`,`Tình trạng`,``],rows.map(r=>`<tr class="${[`damaged`,`lost`].includes(r.condition)?`ops-row-attn`:``}"><td><strong>${X(r.code)}</strong></td><td>${X(r.name)}${r.note?`<small class="subline">${X(r.note.slice(0,80))}</small>`:``}</td><td>${X(r.category||``)}</td><td>${X(opsOutlet(r.outlet_id))}</td><td class="ops-num">${opsNum(r.quantity)} ${X(r.unit||``)}</td><td class="ops-num">${opsMoney(Number(r.quantity)*Number(r.unit_value))}</td><td>${opsDay(r.acquired_on)}</td><td>${opsBadge(r.condition)}</td><td><button class="button text" data-ops="asset-view" data-id="${r.id}">Xem</button></td></tr>`),`Chưa có tài sản.`)}</section>
   <section class="panel"><header class="panel-head"><div><h2>Lịch sử điều chuyển & biến động</h2><p>50 thay đổi gần nhất</p></div></header>${opsEventsTable(opsState.data.events.filter(e=>!f.outlet||opsSame(e.from_outlet_id,f.outlet)||opsSame(e.to_outlet_id,f.outlet)).slice(0,50))}</section>`
@@ -1019,7 +1019,7 @@ function opsAssetForm(a={}){
   <label>Ngày nhập<input name="acquired_on" type="date" value="${X(a.acquired_on||``)}"></label>
   <label class="full">Ghi chú<textarea name="note" rows="2" maxlength="1000">${X(a.note||``)}</textarea></label></div>
   ${a.id?`<p class="ops-hint">Muốn đổi nhà hàng, dùng nút Điều chuyển trong chi tiết tài sản để lưu lịch sử.</p>`:``}
-  <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button">Lưu</button></div></form>`
+  <div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Hủy</button><button class="button primary">Lưu</button></div></form>`
 }
 function opsAssetDetail(a){
   const adm=opsAdmin(),evs=opsState.data.events.filter(e=>e.asset_id===a.id),active=a.condition!==`disposed`;
@@ -1030,8 +1030,8 @@ function opsAssetDetail(a){
     ${adm?`<label>Điều chuyển đến<select name="to_outlet_id">${opsOutletOptions(opsAllOutlets().filter(o=>!opsSame(o.id,a.outlet_id)),``,`Chọn nhà hàng nhận`)}</select></label>`:``}
     <label class="full">Ghi chú<textarea name="note" rows="2" maxlength="1000"></textarea></label>
     <div class="ops-actions">${a.condition===`good`?`<button class="button danger" name="act" value="damaged">Báo hỏng</button><button class="button danger" name="act" value="lost">Báo mất</button>`:``}
-    ${adm&&a.condition!==`good`?`<button class="button" name="act" value="repaired">Đã sửa xong / tìm thấy</button>`:``}
-    ${adm?`<button class="button" name="act" value="transfer">Điều chuyển</button><button class="button secondary" name="act" value="disposed">Thanh lý</button><button type="button" class="button secondary" data-ops="asset-edit" data-id="${a.id}">Sửa thông tin</button>`:`<button type="button" class="button secondary" data-ops="asset-request-transfer" data-id="${a.id}">Yêu cầu điều chuyển</button><button type="button" class="button secondary" data-ops="asset-request-repair" data-id="${a.id}">Yêu cầu sửa chữa</button>`}</div></form>`:``}
+    ${adm&&a.condition!==`good`?`<button class="button primary" name="act" value="repaired">Đã sửa xong / tìm thấy</button>`:``}
+    ${adm?`<button class="button primary" name="act" value="transfer">Điều chuyển</button><button class="button secondary" name="act" value="disposed">Thanh lý</button><button type="button" class="button secondary" data-ops="asset-edit" data-id="${a.id}">Sửa thông tin</button>`:`<button type="button" class="button secondary" data-ops="asset-request-transfer" data-id="${a.id}">Yêu cầu điều chuyển</button><button type="button" class="button secondary" data-ops="asset-request-repair" data-id="${a.id}">Yêu cầu sửa chữa</button>`}</div></form>`:``}
   <h3>Lịch sử</h3>${opsEventsTable(evs)}<div class="ops-actions"><button type="button" class="button secondary" data-ops-close>Đóng</button></div></div>`
 }
 
@@ -1871,6 +1871,93 @@ body { background: linear-gradient(135deg, #f1f3f2, #dfe4e2); }
 .ops-log{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .button.danger{background:#c0392b;color:#fff;border-color:#c0392b}
 @media (max-width:640px){.ops-form{padding:16px}.ops-toolbar label{min-width:100%}.ops-toolbar-actions{margin-left:0}}
+/* ===== NEU – giao diện lồi lõm đồng bộ toàn app ===== */
+:root{--neu-raise:8px 10px 19px #2c36332b,-7px -7px 17px #ffffffbc;--neu-raise-sm:4px 5px 10px #2c363329,-3px -3px 8px #ffffffb5;--neu-in:inset 4px 5px 10px #30393826,inset -4px -4px 9px #ffffffc4;--neu-surface:linear-gradient(140deg,#eef0ef,#e0e4e3)}
+body{background:linear-gradient(135deg,#f1f3f2,#dfe4e2)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:#e6e9e8;border:1px solid #f1f3f2;border-radius:12px;box-shadow:var(--neu-in);color:#242d2c}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:#d4b357}
+.button{border-radius:12px;box-shadow:var(--neu-raise-sm);transition:box-shadow .15s,transform .15s}
+.button:hover{transform:translateY(-1px)}
+.button:active{box-shadow:var(--neu-in);transform:none}
+.button.text{box-shadow:none}.button.text:hover{transform:none}
+.button.primary{background:linear-gradient(145deg,#56635f,#353f3d);color:#fff;border-color:#5d6a67}
+:is(.panel,.filters,dialog){background:var(--neu-surface);border:1px solid #f6f8f7;border-radius:22px;box-shadow:var(--neu-raise)}
+.metric{border-radius:22px;box-shadow:var(--neu-raise),inset 0 1px 0 #ffffff2e}
+.table-scroll{border-radius:16px;background:#e2e6e5;box-shadow:var(--neu-in);padding:6px}
+.ops-table, .table-scroll .ops-table{background:transparent}
+.sidebar{box-shadow:6px 0 22px #1b222133}
+.nav-item{border-radius:12px}
+.nav-item:hover{background:#3c4745}
+.nav-item.active{background:#353f3d;border-color:#4d5a57;box-shadow:inset 3px 3px 7px #0000004d,inset -2px -2px 6px #ffffff12}
+.account .button{box-shadow:3px 3px 8px #00000040,-2px -2px 6px #ffffff10}
+.brand-mark{box-shadow:4px 5px 10px #00000030,-2px -2px 6px #ffffff40}
+#toast{border-radius:14px;box-shadow:var(--neu-raise)}
+:is(.staff-restaurant-chart,.staff-date-panel,.staff-export-menu,.staff-outlet-menu,.staff-metric-dialog,.staff-note-dialog){background:var(--neu-surface)!important;border:1px solid #f6f8f7!important;border-radius:18px!important;box-shadow:var(--neu-raise)!important}
+:is(.staff-note-trigger,.staff-metric-button){border-radius:10px;box-shadow:var(--neu-raise-sm)}
+.staff-timing{border-radius:14px}
+#staff-entry .staff-input-table tbody :is(input,select){background:#e9ecea;border-color:#f1f3f2;border-radius:10px;box-shadow:var(--neu-in)}
+#staff-entry :is(td[data-staff-kind="3"] input,input[name="received-3"],input[name="off-3"]){background:#f3dccf!important;box-shadow:inset 3px 3px 7px #8a4b3a33,inset -3px -3px 7px #ffffffb0!important}
+#staff-entry .staff-input-table tr{border-radius:14px}
+.staff-support-collapse>summary{border-radius:16px}
+.empty{border-radius:16px;box-shadow:var(--neu-in);background:#e3e7e6}
+/* Đăng nhập */
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate .panel{width:min(440px,100%);padding:clamp(22px,4vw,36px);border-radius:28px;box-shadow:14px 16px 32px #2c363333,-10px -10px 24px #ffffffd0;position:relative;overflow:hidden}
+.gate .panel::before{content:"";position:absolute;top:0;left:32px;width:64px;height:6px;border-radius:0 0 6px 6px;background:var(--gold,#d4b357)}
+.gate h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin-top:18px}
+.gate .brand-mark{box-shadow:4px 5px 10px #2c363333,-3px -3px 8px #ffffffc0}
+.login-form .button.primary{min-height:46px;font-size:.95rem;border-radius:14px}
+.login-form label{font-weight:700;color:#4a5554}
+.metric{position:relative}.metric::before{content:"";position:absolute;top:0;left:20px;width:52px;height:5px;border-radius:0 0 5px 5px;background:var(--gold,#d4b357)}
+:is(.metrics,.staff-metrics:not(.staff-shares))>.metric:first-child::before{background:#4b3f1c}
+.staff-shares .metric::before,.staff-share-panel .metric::before{display:none}
+.table-scroll>table:not([class]){border-collapse:separate;border-spacing:0 7px;background:transparent}
+.table-scroll>table:not([class]) thead th{background:transparent;border:none;color:#5d6866;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.table-scroll>table:not([class]) tbody tr{background:linear-gradient(140deg,#eef0ef,#e3e7e6);box-shadow:4px 5px 10px #2c36331f,-3px -3px 8px #ffffffb5}
+.table-scroll>table:not([class]) tbody td{border:none}
+.table-scroll>table:not([class]) tbody td:first-child{border-radius:12px 0 0 12px}.table-scroll>table:not([class]) tbody td:last-child{border-radius:0 12px 12px 0}
+
+/* OPS – giao diện lồi lõm (neumorphism) đồng bộ với Báo nhân sự */
+.ops-metrics{gap:18px;margin-bottom:22px}
+.ops-metric{position:relative;background:linear-gradient(140deg,#eef0ef,#e0e4e3)!important;border:1px solid #f6f8f7!important;border-radius:22px!important;padding:22px 22px 18px!important;box-shadow:var(--raised)!important}
+.ops-metric::before{content:"";position:absolute;top:0;left:22px;width:58px;height:6px;border-radius:0 0 6px 6px;background:var(--ops-accent,#8a9592)}
+.ops-metric span{color:var(--ops-accent,#5d6866)!important;letter-spacing:.08em!important;font-size:12px!important;font-weight:800!important}
+.ops-metric strong{color:#242d2c!important;font-size:clamp(22px,2.4vw,30px)!important;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.ops-metric.ops-ok{--ops-accent:#4d8a63}.ops-metric.ops-warn{--ops-accent:#b8912f}.ops-metric.ops-bad{--ops-accent:#b8574b}.ops-metric.ops-info{--ops-accent:#4f6f8f}.ops-metric.ops-mute{--ops-accent:#8a9592}
+.ops-metric.ops-bad strong{color:#b8574b!important}.ops-metric strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-metric:first-child{background:linear-gradient(135deg,#e3c575,#c8a447)!important;border-color:#dbb65a!important}
+.ops-metric:first-child::before{background:#5b4a1f}
+.ops-metric:first-child span,.ops-metric:first-child strong{color:#30291c!important}
+.ops-badge{box-shadow:inset 2px 2px 4px #3039381f,inset -2px -2px 4px #ffffffb0;padding:3px 11px}
+.ops-badge.ops-ok{background:#dce9df}.ops-badge.ops-warn{background:#f1e6c6}.ops-badge.ops-bad{background:#f0dcd8}.ops-badge.ops-info{background:#dce3ea}.ops-badge.ops-mute{background:#e2e5e4}
+.ops-toolbar{padding:14px 16px;margin:0 0 16px;border-radius:18px;background:#e4e7e6;box-shadow:var(--inset)}
+.ops-toolbar label{font-weight:700;color:#4a5554}
+.ops-toolbar :is(input,select),.ops-form :is(input,select,textarea){background:#e7eae9!important;border:1px solid #eef1f0!important;border-radius:12px!important;box-shadow:inset 3px 3px 7px #30393824,inset -3px -3px 7px #ffffffc0!important;min-height:40px}
+.ops-toolbar :is(input,select):focus,.ops-form :is(input,select,textarea):focus{outline:2px solid #d4b357;outline-offset:1px}
+.ops-table{border-collapse:separate;border-spacing:0 8px}
+.ops-table thead th{background:transparent;color:#5d6866;font-size:12px;text-transform:uppercase;letter-spacing:.05em;border:none}
+.ops-table tbody tr{background:linear-gradient(140deg,#eef0ef,#e3e7e6);box-shadow:4px 5px 10px #2c36331f,-3px -3px 8px #ffffffb5}
+.ops-table tbody td{border:none;padding:12px 10px}
+.ops-table tbody td:first-child{border-radius:14px 0 0 14px}.ops-table tbody td:last-child{border-radius:0 14px 14px 0}
+.ops-row-attn td:first-child{box-shadow:inset 4px 0 0 #d4b357!important}
+.ops-dialog{background:linear-gradient(140deg,#eef0ef,#e0e4e3)!important;border:1px solid #f6f8f7!important;border-radius:24px!important;box-shadow:12px 14px 30px #1b22213d,-8px -8px 20px #ffffff60!important}
+.ops-dialog::backdrop{background:rgba(36,45,44,.45);backdrop-filter:blur(3px)}
+.ops-form h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.ops-kv{gap:14px}
+.ops-kv div{background:linear-gradient(140deg,#eef0ef,#e2e6e5)!important;border-radius:16px!important;box-shadow:var(--raised)}
+.ops-kv span{text-transform:uppercase;letter-spacing:.06em;font-size:11px!important;color:#8a7a4a!important}
+.ops-decide{background:#e4e7e6!important;border-radius:18px!important;box-shadow:var(--inset)}
+.ops-note{background:#e9e4d4!important;border-left:4px solid var(--gold,#d4b357)!important;border-radius:12px!important;box-shadow:inset 2px 2px 5px #3039381a}
+.ops-items{border-collapse:separate;border-spacing:0 6px}
+.ops-items tbody tr{background:#e9ecea;box-shadow:3px 3px 7px #2c363318,-2px -2px 6px #ffffffa8}
+.ops-items tbody td:first-child{border-radius:10px 0 0 10px}.ops-items tbody td:last-child{border-radius:0 10px 10px 0}
+.ops-items th,.ops-items td{border:none}
+.ops-form .button,.ops-toolbar .button,.panel-head .button{border-radius:12px;box-shadow:var(--raised)}
+.ops-form .button:active,.ops-toolbar .button:active,.panel-head .button:active{box-shadow:var(--inset)}
+.button.danger{background:linear-gradient(145deg,#c46a5e,#a44a3e)!important;border-color:#c46a5e!important;color:#fff!important}
+.ops-log li{padding:6px 10px;border-radius:10px;background:#e7eae9;box-shadow:inset 2px 2px 4px #3039381a,inset -2px -2px 4px #ffffffa8;list-style-position:inside}
+.ops-log{padding-left:0}
+@media (max-width:700px){.ops-metric{padding:16px!important}.ops-table tbody td{padding:10px 8px}}
 </style>
 </head>
 <body>
