@@ -499,7 +499,12 @@ function openStaffAllocation(entry, report, refresh) {
     rows.forEach((row,outlet) => row.inputs.forEach((input,index) => input.value = (deltaMode ? (Number(input.value) || 0) : 0) + values[outlet * Ls.length + index]));
     dialog.close();
     refresh();
-    entry.querySelector('[type="submit"]')?.focus();
+    const late = (report.incoming||[]).filter(item => item.lateAccept);
+    if (late.length && entry.isConnected) {
+      const reason = entry.querySelector('[name="revision_reason"]');
+      if (reason && !reason.value.trim()) reason.value = 'Xác nhận nhận hỗ trợ từ ' + [...new Set(late.map(item => item.source_name))].join(', ');
+      entry.requestSubmit ? entry.requestSubmit() : entry.querySelector('[type="submit"]')?.click();
+    } else entry.querySelector('[type="submit"]')?.focus();
   };
   dialog.addEventListener('close', () => dialog.remove(), {once:true});
   document.body.append(dialog);
