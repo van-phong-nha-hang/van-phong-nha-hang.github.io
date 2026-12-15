@@ -479,11 +479,8 @@ function openStaffAllocation(entry, report, refresh) {
   const dialog = document.createElement('dialog');
   dialog.className = 'staff-metric-dialog';
   dialog.innerHTML = '<header><h2>Phân bổ nhân sự hỗ trợ</h2></header>'
-    + '<div class="table-scroll"><table class="staff-allocation-sources"><thead><tr><th>Nhà hàng đưa</th><th>Số người</th><th>Trạng thái</th></tr></thead><tbody>' + sources + '</tbody><tfoot><tr><th>Tổng hỗ trợ trong ngày</th><th colspan="2">' + U(Rc(required)) + '</th></tr></tfoot></table></div>'
-    + (deltaMode
-      ? '<p>Phần đã nhận trước đã được phân bổ đủ (' + U(Rc(already)) + '). <strong>Chỉ cần phân bổ thêm: ' + U(Rc(target)) + '</strong> của yêu cầu đang xác nhận.</p>'
-      : '<p>Nhập <strong>tổng số người hỗ trợ</strong> ở từng outlet, gồm cả người đã nhận trước. Cần khớp: <strong>' + U(Rc(target)) + '</strong>.</p>')
-    + '<p class="staff-allocation-live" role="status" aria-live="polite"></p><form><p>Nhập theo outlet thực tế. Nếu đã tính người hỗ trợ vào ô Đi làm, hãy bỏ số đó khỏi ô Đi làm để tránh tính trùng.</p>'
+    + '<div class="table-scroll"><table class="staff-allocation-sources"><thead><tr><th>Nhà hàng đưa</th><th>Số người</th><th>Trạng thái</th></tr></thead><tbody>' + sources + '</tbody><tfoot><tr><th>Tổng hỗ trợ trong ngày</th><th colspan="2">' + U(Rc(required)) + '</th></tr><tr><th>' + (deltaMode ? 'Cần phân bổ thêm' : 'Cần phân bổ') + '</th><th colspan="2">' + U(Rc(target)) + '</th></tr></tfoot></table></div>'
+    + '<p class="staff-allocation-live" role="status" aria-live="polite"></p><form>'
     + rows.map(row => '<fieldset class="staff-allocation-editor"><legend>' + U(row.name || 'Outlet chưa đặt tên') + (deltaMode ? ' · thêm' : '') + '</legend><div>' + row.inputs.map((input, index) => '<label>' + Ls[index] + '<input type="number" min="0" max="9999" step="0.5" inputmode="decimal" required value="' + U(deltaMode ? '0' : (input.value || '0')) + '"></label>').join('') + '</div></fieldset>').join('')
     + '<p role="alert" class="staff-allocation-error"></p><div class="actions"><button type="submit" class="button primary">Áp dụng phân bổ</button><button type="button" class="button secondary" data-close>Hủy</button></div></form>';
   dialog.querySelector('[data-close]').onclick = () => dialog.close();
