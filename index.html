@@ -475,20 +475,19 @@ function openStaffAllocation(entry, report, refresh) {
   const already = rows.reduce((t,row) => add(t, row.inputs.map(input => Number(input.value)||0)), zero());
   const deltaMode = lateTotal.some(Boolean) && staffCountsMatch(already, sub(required, lateTotal));
   const target = deltaMode ? lateTotal : required;
-  const sources = (report.incoming||[]).map(item => '<tr><td>' + U(item.source_name||'') + '</td><td>' + U(Rc(item.counts)) + '</td><td>' + (item.lateAccept ? '<strong class="staff-allocation-pending">Đang xác nhận</strong>' : 'Đã nhận trước') + '</td></tr>').join('');
+  const shown = (report.incoming||[]).filter(item => !deltaMode || item.lateAccept);
+  const sources = shown.map(item => '<tr><td>' + U(item.source_name||'') + '</td><td>' + U(Rc(item.counts)) + '</td></tr>').join('');
   const dialog = document.createElement('dialog');
   dialog.className = 'staff-metric-dialog';
   dialog.innerHTML = '<header><h2>Phân bổ nhân sự hỗ trợ</h2></header>'
-    + '<div class="table-scroll"><table class="staff-allocation-sources"><thead><tr><th>Nhà hàng đưa</th><th>Số người</th><th>Trạng thái</th></tr></thead><tbody>' + sources + '</tbody><tfoot><tr><th>Tổng hỗ trợ trong ngày</th><th colspan="2">' + U(Rc(required)) + '</th></tr><tr><th>' + (deltaMode ? 'Cần phân bổ thêm' : 'Cần phân bổ') + '</th><th colspan="2">' + U(Rc(target)) + '</th></tr></tfoot></table></div>'
-    + '<p class="staff-allocation-live" role="status" aria-live="polite"></p><form>'
-    + rows.map(row => '<fieldset class="staff-allocation-editor"><legend>' + U(row.name || 'Outlet chưa đặt tên') + (deltaMode ? ' · thêm' : '') + '</legend><div>' + row.inputs.map((input, index) => '<label>' + Ls[index] + '<input type="number" min="0" max="9999" step="0.5" inputmode="decimal" required value="' + U(deltaMode ? '0' : (input.value || '0')) + '"></label>').join('') + '</div></fieldset>').join('')
+    + '<div class="table-scroll"><table class="staff-allocation-sources"><thead><tr><th>Nhà hàng đưa</th><th>Số người</th></tr></thead><tbody>' + sources + '</tbody>' + (shown.length > 1 ? '<tfoot><tr><th>Tổng</th><th>' + U(Rc(target)) + '</th></tr></tfoot>' : '') + '</table></div>'
+    + '<form>'
+    + rows.map(row => '<fieldset class="staff-allocation-editor"><legend>' + U(row.name || 'Outlet chưa đặt tên') + '</legend><div>' + row.inputs.map((input, index) => '<label>' + Ls[index] + '<input type="number" min="0" max="9999" step="0.5" inputmode="decimal" required value="' + U(deltaMode ? '0' : (input.value || '0')) + '"></label>').join('') + '</div></fieldset>').join('')
     + '<p role="alert" class="staff-allocation-error"></p><div class="actions"><button type="submit" class="button primary">Áp dụng phân bổ</button><button type="button" class="button secondary" data-close>Hủy</button></div></form>';
   dialog.querySelector('[data-close]').onclick = () => dialog.close();
   const read = () => [...dialog.querySelectorAll('form input')].map(input => Number(input.value) || 0);
   const sums = values => target.map((_, k) => rows.reduce((t, _r, o) => t + values[o * Ls.length + k], 0));
-  const live = () => { const sum = sums(read()), diff = sub(target, sum).map((d,k) => [Ls[k], d]).filter(x => x[1]);
-    dialog.querySelector('.staff-allocation-live').innerHTML = 'Đang nhập: <strong>' + U(Rc(sum)) + '</strong>' + (diff.length ? ' · còn lệch ' + U(diff.map(x => x[0] + (x[1] > 0 ? ' thiếu ' : ' dư ') + Math.abs(x[1])).join(' · ')) : ' ✓ đã khớp'); };
-  dialog.querySelector('form').addEventListener('input', live); live();
+
   dialog.querySelector('form').onsubmit = event => {
     event.preventDefault();
     if (!entry.isConnected) { dialog.close(); return; }
